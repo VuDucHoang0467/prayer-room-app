@@ -317,7 +317,15 @@ export function Dashboard({
         className="foyer dashboard"
         aria-label="Chủ đề của tôi"
       >
-        {active ? <Sky action="open" code={active.room_code} /> : <Sky />}
+        {active ? (
+          <Sky
+            action="open"
+            code={active.room_code}
+            total={active.prayer_logs[0].count}
+          />
+        ) : (
+          <Sky preview={!!topics} />
+        )}
         <div
           className="feature scene-enter"
           aria-live="polite"

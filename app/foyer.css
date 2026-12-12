@@ -10,25 +10,9 @@
   background: var(--night);
 }
 .opening {
-  background: radial-gradient(
-    ellipse 58% 83% at 76% 53%,
-    #d46334,
-    #76202a 65%,
-    #391122
-  );
-}
-.foyer .night-sky:after {
   background:
-    linear-gradient(90deg, #25091880, transparent 65%),
-    linear-gradient(0deg, #200f1d, transparent 32%),
-    linear-gradient(#22091a4d, transparent 16%);
-}
-.foyer .mountains {
-  height: 45%;
-}
-.foyer .sun-disc {
-  width: min(34vw, 55svh);
-  top: 49%;
+    linear-gradient(#120d1e7a, #120d1e88),
+    url("/dusk.webp") 72% 100% / cover;
 }
 .foyer .orbital {
   width: min(28vw, 46svh);
@@ -436,30 +420,9 @@ body:has(dialog[open]) {
   }
   .foyer .night-sky {
     height: var(--scene-height);
-    background: radial-gradient(
-      ellipse at 50% 57%,
-      #ffac54,
-      #ac3e28 39%,
-      #441225 80%
-    );
   }
-  .foyer .night-sky:after {
-    background:
-      linear-gradient(0deg, #200f1d 0%, transparent 27%),
-      linear-gradient(#200f1d6b, transparent 24%);
-  }
-  .foyer .mountains {
-    height: 38%;
-  }
-  .foyer .sun-disc,
   .foyer .orbital {
     left: 50%;
-    top: 56%;
-  }
-  .foyer .sun-disc {
-    width: min(55vw, calc(var(--scene-height) * 0.6));
-  }
-  .foyer .orbital {
     width: min(43vw, calc(var(--scene-height) * 0.51));
     top: 59%;
   }
@@ -587,8 +550,7 @@ body:has(dialog[open]) {
   .welcome.registration {
     --scene-height: clamp(174px, 24svh, 290px);
   }
-  .welcome .orbital,
-  .welcome .sun-disc {
+  .welcome .orbital {
     top: 62%;
   }
   .welcome .orbital {
@@ -596,9 +558,6 @@ body:has(dialog[open]) {
   }
   .welcome.registration .orbital {
     width: calc(var(--scene-height) * 0.4);
-  }
-  .welcome.registration .sun-disc {
-    width: calc(var(--scene-height) * 0.5);
   }
   .entry h1 {
     font-size: clamp(31px, 8.8vw, 42px);
@@ -624,10 +583,6 @@ body:has(dialog[open]) {
   .dashboard .orbital {
     width: calc(var(--scene-height) * 0.46);
     top: 62%;
-  }
-  .dashboard .sun-disc {
-    top: 60%;
-    width: calc(var(--scene-height) * 0.56);
   }
   .feature {
     padding-bottom: 16px;

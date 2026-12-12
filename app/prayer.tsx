@@ -23,6 +23,7 @@ import {
 import Room from "./room-view";
 import { Dashboard } from "./topics";
 import { Sky, useLanternScene } from "./lantern";
+import { SkyMode } from "./sky/mode";
 import { MusicControl } from "./music";
 import { Avatar } from "./avatar";
 import { api, remember, sessionKey, Alert, type Session } from "./shared";
@@ -153,7 +154,7 @@ function Welcome({ invite }: { invite?: string }) {
       ref={scope}
       className={"foyer welcome" + (register ? " registration" : "")}
     >
-      <Sky />
+      <Sky preview />
       <div className="entry scene-enter">
         <form onSubmit={submit} method="post" noValidate>
           <h1>
@@ -299,6 +300,7 @@ export default function Prayer({
             </Link>
           )}
           <div className="nav-tools">
+            <SkyMode />
             <MusicControl />
             {session && (
               <Account

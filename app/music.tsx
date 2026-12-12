@@ -52,7 +52,10 @@ const tune = [
 function instrument(ctx: AudioContext, track: number, volume: number) {
   const master = ctx.createGain();
   master.gain.value = volume;
-  master.connect(ctx.destination);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 512;
+  const samples = new Float32Array(analyser.fftSize);
+  master.connect(analyser).connect(ctx.destination);
   const hall = ctx.createConvolver();
   const impulse = ctx.createBuffer(
     2,
@@ -174,6 +177,14 @@ function instrument(ctx: AudioContext, track: number, volume: number) {
   const timer = window.setInterval(schedule, 800);
   return {
     ctx,
+    // Sample the generated score, never an input device.
+    meter() {
+      if (ctx.state !== "running") return 0;
+      analyser.getFloatTimeDomainData(samples);
+      let sum = 0;
+      for (const sample of samples) sum += sample * sample;
+      return Math.min(1, Math.sqrt(sum / samples.length) * 14);
+    },
     setVolume(value: number) {
       master.gain.setTargetAtTime(value, ctx.currentTime, 0.06);
     },
@@ -203,6 +214,7 @@ type Sound = {
   play: (track: number) => void;
   adjust: (value: number) => void;
   chime: () => void;
+  meter: () => number;
 };
 const MusicContext = createContext<Sound | null>(null);
 export const useMusic = () => useContext(MusicContext)!;
@@ -277,6 +289,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         play,
         adjust,
         error,
+        meter: () => player.current?.meter() ?? 0,
         chime: () => {
           if (playing) player.current?.chime();
         },

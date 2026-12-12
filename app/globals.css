@@ -1,7 +1,7 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
-  --night: #200f1d;
+  --night: #120d1e;
   --page-width: min(88%, 1520px);
   --bar-height: 92px;
   --amber: #f59e0b;

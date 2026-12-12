@@ -10,7 +10,7 @@ main.room-page {
   overflow: hidden;
   min-height: 100svh;
   padding: clamp(150px, 18vh, 220px) max(6vw, (100vw - 1520px)/2) 155px;
-  background: linear-gradient(#371323, #9e372c 60%, #200f1d);
+  background: var(--night);
 }
 .night-sky,
 .depth {
@@ -21,62 +21,33 @@ main.room-page {
 .night-sky {
   z-index: -1;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse 58% 83% at 76% 53%,
-    #f39246 0%,
-    #ba4628 35%,
-    #76202a 65%,
-    #391122 100%
-  );
+  background: var(--night);
 }
+.night-sky:before,
 .night-sky:after {
   content: "";
   position: absolute;
   inset: 0;
+}
+.night-sky:before {
+  background: url("/dusk.webp") 72% 100% / cover;
+  transition: filter 1s;
+}
+.night-sky[data-night="true"]:before {
+  filter: hue-rotate(-52deg) brightness(0.63) saturate(1.5);
+}
+.night-sky:after {
   background:
-    linear-gradient(90deg, #240b1b99, transparent 61%),
-    linear-gradient(0deg, #200f1d 0%, transparent 26%);
+    linear-gradient(90deg, #120d1ecc, transparent 61%),
+    linear-gradient(0deg, var(--night), transparent 33%);
   z-index: 1;
 }
-.sun-disc,
 .orbital {
   position: absolute;
   left: 75%;
-  top: 51%;
   translate: -50% -50%;
-}
-.sun-disc {
-  width: min(35vw, 60vh);
-  aspect-ratio: 1;
-}
-.sun-light {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(#ffda8e, #ffb051 55%, #ffc2642b);
-  box-shadow: 0 0 100px #ff98245c;
-}
-.sun-light:before,
-.sun-light:after {
-  content: "";
-  position: absolute;
-  inset: -5%;
-  border: 1px solid #ffdf9970;
-  border-radius: 50%;
-}
-.sun-light:after {
-  inset: -9%;
-  opacity: 0.45;
-}
-.mountains {
-  position: absolute;
-  bottom: -2px;
-  width: 100%;
-  height: 43%;
-}
-.orbital {
   width: min(30vw, 50vh);
-  z-index: 2;
+  z-index: 3;
   top: 53%;
 }
 .lamp-zoom {
@@ -84,19 +55,34 @@ main.room-page {
 }
 .silk {
   width: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 18px 25px #5e080e5c);
+  aspect-ratio: 400/540;
+  position: relative;
 }
-.fringe {
-  transform-origin: 200px 398px;
-  animation: sway 3.4s ease-in-out infinite alternate;
+.silk:before {
+  content: "";
+  position: absolute;
+  width: 94%;
+  left: 3%;
+  aspect-ratio: 720/1178;
+  top: -4.5%;
+  background: url("/silk.webp") center/contain no-repeat;
+  filter: drop-shadow(0 0 35px #ff831b78);
 }
-@keyframes sway {
+.night-sky:not([data-ready]) .arrival {
+  animation: float-in 1.5s 0.14s cubic-bezier(0.18, 0.7, 0.23, 1) backwards;
+}
+.night-sky:not([data-ready]) .drift-lamp {
+  animation: drift 3.5s ease-in-out infinite alternate;
+}
+@keyframes float-in {
   from {
-    transform: rotate(-8deg);
+    opacity: 0;
+    transform: translateY(24%) scale(0.68) rotate(-11deg);
   }
+}
+@keyframes drift {
   to {
-    transform: rotate(10deg);
+    transform: translateY(-4%) rotate(3deg);
   }
 }
 .flare {
@@ -289,29 +275,18 @@ main.room-page {
   }
   .ritual .night-sky {
     height: clamp(405px, 55svh, 595px);
-    background: radial-gradient(
-      ellipse at 50% 55%,
-      #ffad60,
-      #ac3e28 39%,
-      #441225 80%
-    );
   }
-  .ritual .night-sky:after {
-    background: linear-gradient(0deg, #200f1d 2%, transparent 31%);
+  .night-sky:after {
+    background:
+      linear-gradient(0deg, var(--night), transparent 27%),
+      linear-gradient(#120d1e66, transparent 24%);
   }
-  .ritual .sun-disc,
   .ritual .orbital {
     left: 50%;
-    top: 54%;
-    width: min(61vw, 31svh);
-  }
-  .ritual .orbital {
     width: min(48vw, 25svh);
     top: 57%;
   }
-  .room-page .ritual {
-    background: #200f1d;
-  }
+
   .ritual .invite {
     justify-content: center;
     gap: 14px;

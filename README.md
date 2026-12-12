@@ -10,6 +10,13 @@
 4. Chạy `npm run dev`. Để kiểm thử tự động, khởi chạy bằng `npm run dev -- -p 3135` rồi chạy `npm test` ở cửa sổ khác. Bài thử tạo và dọn dữ liệu riêng trên Supabase. Có thể đặt `TEST_ORIGIN` khi kiểm tra bản triển khai dùng cùng cơ sở dữ liệu.
 5. Chạy `npm run lint` và `npm run build`. Với Vercel, đặt cả ba biến cho Production và Preview trước khi triển khai.
 
+## Đèn lồng tương tác
+
+- Kéo ngang đèn hoặc dùng phím mũi tên trái, phải khi đèn được chọn để xoay. Ở trang đăng nhập, bấm đèn để xem thử hiệu ứng. Ở trang chủ, bấm đèn để vào phòng. Trong phòng, bấm đèn hoặc nhấn Enter trên đèn để thắp nến.
+- Nút mặt trăng chuyển giữa hoàng hôn và đêm sao. Chế độ tĩnh tâm thêm dải sáng, ẩn các bảng hoạt động và hỗ trợ phím Esc. Nhạc do Web Audio tổng hợp sau khi người dùng bật. Dải sáng và mặt nước phản ứng với tín hiệu này. Nhạc Mưa đêm có hiệu ứng mưa.
+- Three.js được tải riêng trong trình duyệt. Cảnh dùng một WebGL 2 context cho các trang, ngừng vẽ khi ra khỏi tầm nhìn, giảm độ phân giải nếu máy chậm. Trình duyệt thiếu WebGL 2 dùng hình kết xuất tĩnh và hiệu ứng GSAP nhẹ hơn. Khi bật tùy chọn giảm chuyển động của hệ điều hành, cảnh chỉ vẽ lại khi có tương tác hoặc nội dung đổi.
+- Để kiểm tra cơ chế kéo, chạm, bàn phím và chế độ dự phòng, khởi chạy ứng dụng ở cổng 3135 rồi chạy `npm run test:sky` trên máy đã cài Chrome. Bài thử dùng dữ liệu mô phỏng. `npm test` vẫn kiểm tra Supabase thật với dữ liệu tạm riêng.
+
 ## Quyền truy cập
 
 Đăng ký với tên đăng nhập, tên hiển thị và mật khẩu riêng. Tên đăng nhập gồm 1–40 chữ cái ASCII hoặc chữ số, tự bỏ khoảng trắng hai đầu và lưu bằng chữ thường. Tên hiển thị dài tối đa 40 ký tự, hỗ trợ tiếng Việt và dùng cho cả bảng thành viên lẫn lịch sử cầu nguyện.

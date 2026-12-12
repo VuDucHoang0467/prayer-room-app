@@ -178,7 +178,13 @@ function PrayerHero({
       className={"sanctuary ritual" + (left ? " lit" : "")}
       aria-label="Phòng cầu nguyện"
     >
-      <Sky action="pray" disabled={busy || !!left} />
+      <Sky
+        action="pray"
+        disabled={busy || !!left}
+        code={code}
+        total={room.total}
+        focus={focus}
+      />
       <button
         className="focus-btn"
         type="button"
