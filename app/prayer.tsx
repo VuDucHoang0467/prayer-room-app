@@ -11,6 +11,9 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowLeftRight,
+  ChevronDown,
+  LayoutGrid,
+  Search,
   ChevronRight,
   Eye,
   EyeOff,
@@ -25,6 +28,8 @@ import {
   AtSign,
 } from "lucide-react";
 import Room from "./room-view";
+import { MusicControl } from "./music";
+import { Avatar } from "./avatar";
 import { api, remember, sessionKey, Alert, type Session } from "./shared";
 
 function subscribe(changed: () => void) {
@@ -37,6 +42,60 @@ function current() {
   } catch {
     return null;
   }
+}
+function Account({
+  nickname,
+  change,
+}: {
+  nickname: string;
+  change: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (e: Event) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <div className="account" ref={ref}>
+      <button
+        className="account-button"
+        aria-expanded={open}
+        aria-label={"Tài khoản " + nickname}
+        onClick={() => setOpen(!open)}
+      >
+        <Avatar name={nickname} />
+        <span className="profile-name">{nickname}</span>
+        <ChevronDown size={16} />
+      </button>
+      {open && (
+        <div className="popup profile">
+          <strong>{nickname}</strong>
+          <Link href="/">
+            <LayoutGrid size={17} />
+            Chủ đề của tôi
+          </Link>
+          <button onClick={change}>
+            <ArrowLeftRight size={17} />
+            Đổi tài khoản
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 function Brand() {
   return (
@@ -102,6 +161,9 @@ function Welcome({ invite }: { invite?: string }) {
   }
   return (
     <main className={"welcome" + (register ? " registration" : "")}>
+      <div className="welcome-sound">
+        <MusicControl />
+      </div>
       <div className="scene">
         <Brand />
       </div>
@@ -348,6 +410,12 @@ function TopicDialog({
 function Dashboard({ token, invite, nickname }: Session & { invite?: string }) {
   const router = useRouter();
   const [topics, setTopics] = useState<Topic[]>();
+  const [query, setQuery] = useState("");
+  const visible = topics?.filter((t) =>
+    (t.title + " " + t.room_code)
+      .toLocaleLowerCase("vi")
+      .includes(query.trim().toLocaleLowerCase("vi")),
+  );
   const [error, setError] = useState("");
   const [mode, setMode] = useState<Mode | null>(invite ? "join" : null);
   useEffect(() => {
@@ -372,8 +440,15 @@ function Dashboard({ token, invite, nickname }: Session & { invite?: string }) {
     };
   }, [invite, router, token]);
   return (
-    <main className="container-main">
-      <section className="banner">
+    <main className="container-main dashboard">
+      <section className="banner landscape">
+        <div className="glints" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
         <div>
           <p className="eyebrow">Bình an đến bạn</p>
           <h1>{nickname}</h1>
@@ -389,7 +464,27 @@ function Dashboard({ token, invite, nickname }: Session & { invite?: string }) {
           </div>
         </div>
       </section>
-      <h2 className="mt-9 mb-5">Chủ đề của bạn</h2>
+      <div className="topics-head">
+        <h2>
+          Chủ đề của tôi{" "}
+          {topics && <span className="count">{topics.length}</span>}
+        </h2>
+        {topics && topics.length > 3 && (
+          <div className="with-icon">
+            <Search size={18} />
+            <input
+              type="search"
+              aria-label="Tìm chủ đề"
+              placeholder="Tìm tên hoặc mã phòng"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+      {topics?.length !== 0 && visible?.length === 0 && (
+        <p>Không tìm thấy chủ đề phù hợp.</p>
+      )}
       <Alert message={error} />
       {!topics && !error ? (
         <LoaderCircle className="animate-spin mx-auto" />
@@ -401,14 +496,17 @@ function Dashboard({ token, invite, nickname }: Session & { invite?: string }) {
         </section>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {topics?.map((t) => (
+          {visible?.map((t) => (
             <Link
               className="panel card"
               href={"/room/" + t.room_code}
               key={t.room_code}
             >
               <div className="flex justify-between items-start gap-4">
-                <h3>{t.title}</h3>
+                <div>
+                  <span className="topic-code">Mã phòng · {t.room_code}</span>
+                  <h3>{t.title}</h3>
+                </div>
                 <ChevronRight className="text-amber-400 shrink-0" />
               </div>
               {t.description && (
@@ -452,19 +550,27 @@ export default function Prayer({
   } catch {}
   if (!session?.token) return <Welcome invite={invite} />;
   return (
-    <div key={session.token}>
-      <header>
-        <Brand />
-        <button
-          className="small"
-          onClick={() => {
-            remember(null);
-            if (room) router.replace("/");
-          }}
-        >
-          <ArrowLeftRight size={16} />
-          Đổi tài khoản
-        </button>
+    <div className="shell" key={session.token}>
+      <header className="appbar">
+        <nav>
+          <Brand />
+          {room && (
+            <Link className="back-link" href="/">
+              <LayoutGrid size={17} />
+              Chủ đề của tôi
+            </Link>
+          )}
+          <div className="nav-tools">
+            <MusicControl />
+            <Account
+              nickname={session.nickname}
+              change={() => {
+                remember(null);
+                if (room) router.replace("/");
+              }}
+            />
+          </div>
+        </nav>
       </header>
       {room ? (
         <Room key={room} code={room} token={session.token} />
