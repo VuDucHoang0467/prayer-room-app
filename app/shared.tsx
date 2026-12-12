@@ -1,5 +1,23 @@
 export type Session = { token: string; nickname: string };
 export const sessionKey = "hiep-nguyen:session:v2";
+// Keep the return destination local to this tab and account.
+function roomKey(token: string) {
+  return "hiep-nguyen:room:" + token.split(".")[0];
+}
+export function lastRoom(token: string) {
+  try {
+    return sessionStorage.getItem(roomKey(token));
+  } catch {
+    return null;
+  }
+}
+export function rememberRoom(token: string, code: string) {
+  try {
+    sessionStorage.setItem(roomKey(token), code);
+  } catch {
+    // The newest membership is a usable fallback without tab storage.
+  }
+}
 export function remember(session: Session | null) {
   try {
     if (session) localStorage.setItem(sessionKey, JSON.stringify(session));

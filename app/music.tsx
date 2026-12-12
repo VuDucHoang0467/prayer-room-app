@@ -331,7 +331,10 @@ export function MusicControl() {
         </button>
         <button
           ref={toggle}
-          aria-label="Chọn nhạc và âm lượng"
+          aria-label={
+            (playing ? pieces[track].name : "Nhạc nền") +
+            " · Chọn nhạc và âm lượng"
+          }
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >

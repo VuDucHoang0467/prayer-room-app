@@ -4,6 +4,8 @@ import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/lora/500.css";
 import "@fontsource/lora/500-italic.css";
 import "./globals.css";
+import "./ritual.css";
+import "./foyer.css";
 import { MusicProvider } from "./music";
 export const metadata = {
   title: "Hiệp Nguyện – Cùng nhau cầu nguyện",

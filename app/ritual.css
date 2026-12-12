@@ -1,42 +1,8 @@
-.shell:has(.room-page) {
-  --night: #200f1d;
-  --muted: #d9b7b3;
-  --line: #ffd7a825;
-  --gold: #ffce82;
-  background: var(--night);
-  color: #fff2df;
-}
-.shell:has(.room-page) .appbar {
-  background: transparent;
-  position: absolute;
-  inset: 0 0 auto;
-  border: none;
-}
-.shell:has(.room-page) .appbar nav {
-  width: min(88%, 1520px);
-  height: 92px;
-  border-bottom: 1px solid var(--line);
-}
-.shell:has(.room-page) :is(.back-link, .account-button, .player button) {
-  color: #ffead6;
-}
-.shell:has(.room-page) .player {
-  background: #40172288;
-  border-color: #ffcc984d;
-}
 main.room-page {
   width: 100%;
   margin: 0;
   padding: 0;
   position: relative;
-}
-.room-page:not(:has(.ritual)) {
-  padding: 120px 6%;
-}
-.room-page > .alert {
-  position: relative;
-  top: 98px;
-  z-index: 4;
 }
 .room-page .ritual {
   position: relative;
@@ -82,19 +48,23 @@ main.room-page {
 .sun-disc {
   width: min(35vw, 60vh);
   aspect-ratio: 1;
+}
+.sun-light {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   background: linear-gradient(#ffda8e, #ffb051 55%, #ffc2642b);
   box-shadow: 0 0 100px #ff98245c;
 }
-.sun-disc:before,
-.sun-disc:after {
+.sun-light:before,
+.sun-light:after {
   content: "";
   position: absolute;
   inset: -5%;
   border: 1px solid #ffdf9970;
   border-radius: 50%;
 }
-.sun-disc:after {
+.sun-light:after {
   inset: -9%;
   opacity: 0.45;
 }
@@ -108,6 +78,9 @@ main.room-page {
   width: min(30vw, 50vh);
   z-index: 2;
   top: 53%;
+}
+.lamp-zoom {
+  position: relative;
 }
 .silk {
   width: 100%;
@@ -294,10 +267,6 @@ main.room-page {
   }
 }
 @media (max-width: 759px) {
-  .shell:has(.room-page) .appbar nav {
-    width: 92%;
-    height: 62px;
-  }
   .room-page .mobile-back {
     position: absolute;
     z-index: 4;
@@ -397,7 +366,7 @@ main.room-page {
     height: 55svh;
   }
 }
-.ritual .invite-mini {
+.invite-mini {
   display: none;
 }
 .release {
@@ -435,18 +404,15 @@ main.room-page {
 .ritual:has(.pray-btn:disabled) .lamp-hit {
   pointer-events: none;
 }
-.ritual .depth i {
-  clip-path: inset(0 round 38%);
-  box-shadow: inset 0 0 3px #fff9;
-}
-.ritual .depth {
+
+.depth {
   mask-image: linear-gradient(transparent 7%, black 25%);
 }
 @media (max-width: 375px), (min-width: 760px) and (max-width: 930px) {
-  .ritual .invite-long {
+  .invite-long {
     display: none;
   }
-  .ritual .invite-mini {
+  .invite-mini {
     display: inline;
   }
   .ritual .invite {

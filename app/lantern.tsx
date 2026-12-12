@@ -1,14 +1,14 @@
 "use client";
 import { memo, useRef } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-export function useRitual(total: number, focus: boolean) {
+export function useLanternScene(ready = true) {
   const scope = useRef<HTMLElement>(null);
-  const last = useRef(total);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -19,21 +19,11 @@ export function useRitual(total: number, focus: boolean) {
         const ease = "power3.out";
         gsap
           .timeline({ defaults: { duration: 1.1, ease } })
-          .from(".sun-disc", { scale: 0.48, opacity: 0, duration: 1.5 })
+          .from(".sun-light", { scale: 0.48, opacity: 0, duration: 1.5 })
           .from(
             ".arrival",
             { yPercent: 60, opacity: 0, rotation: -12, duration: 1.6 },
             0.05,
-          )
-          .from(
-            ".hero-content > :not(.sr-only), .room-foot",
-            {
-              y: 32,
-              opacity: 0,
-              stagger: 0.08,
-              clearProps: "opacity,transform",
-            },
-            0.08,
           );
         gsap.to(light, {
           yPercent: -4,
@@ -53,17 +43,6 @@ export function useRitual(total: number, focus: boolean) {
             scrub: 0.6,
           },
         });
-        const community = el.parentElement?.querySelector(".community");
-        if (community) {
-          gsap.from(community, {
-            y: 56,
-            opacity: 0,
-            duration: 0.9,
-            ease,
-            clearProps: "opacity,transform",
-            scrollTrigger: { trigger: community, start: "top 98%", once: true },
-          });
-        }
         const move = gsap.quickTo(".parallax", "x", { duration: 1.25, ease });
         const tilt = gsap.quickTo(".parallax", "rotation", {
           duration: 1.25,
@@ -95,8 +74,47 @@ export function useRitual(total: number, focus: boolean) {
   );
   useGSAP(
     () => {
-      if (total <= last.current) return;
+      if (!ready) return;
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const el = scope.current!;
+        const ease = "power3.out";
+        gsap.from(".scene-enter", {
+          y: 24,
+          opacity: 0,
+          duration: 0.68,
+          stagger: 0.08,
+          ease,
+          clearProps: "opacity,transform",
+        });
+        const community = el.parentElement?.querySelector(".community");
+        if (community) {
+          gsap.from(community, {
+            y: 56,
+            opacity: 0,
+            duration: 0.9,
+            ease,
+            clearProps: "opacity,transform",
+            scrollTrigger: { trigger: community, start: "top 98%", once: true },
+          });
+        }
+      });
+      return () => media.revert();
+    },
+    { scope, dependencies: [ready], revertOnUpdate: true },
+  );
+  return scope;
+}
+
+export function useRitual(total: number | undefined, focus: boolean) {
+  const scope = useLanternScene(total !== undefined);
+  const last = useRef(total);
+  useGSAP(
+    () => {
+      const previous = last.current;
       last.current = total;
+      if (total === undefined || previous === undefined || total <= previous)
+        return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       gsap
         .timeline({ defaults: { ease: "power2.out" } })
@@ -139,7 +157,7 @@ export function useRitual(total: number, focus: boolean) {
   useGSAP(
     () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.to(".orbital", {
+      gsap.to(".lamp-zoom", {
         scale: focus ? 1.19 : 1,
         duration: 0.85,
         ease: "power3.inOut",
@@ -151,7 +169,7 @@ export function useRitual(total: number, focus: boolean) {
 }
 
 // Symmetric silk panels drawn between elliptical hoops.
-function Lamp() {
+const Lamp = memo(function Lamp() {
   return (
     <svg viewBox="0 0 400 540" className="silk" aria-hidden="true">
       <defs>
@@ -289,12 +307,36 @@ function Lamp() {
       </g>
     </svg>
   );
-}
-export const Sky = memo(function Sky() {
+});
+// Round the ridges once, so a new render only moves the existing layers.
+const ridges = ["#913f42", "#622637", "#381729", "#200f1d"].map((fill, k) => {
+  const points = Array.from({ length: 701 }, (_, i) => {
+    const x = i * 2;
+    const y =
+      95 +
+      k * 52 -
+      75 * Math.cos(x / 260 + k * 0.55) -
+      30 * Math.sin(x / 90 + k * 4) -
+      13 * Math.cos(x / 31 + k) -
+      6 * Math.sin(x / 12) -
+      4 * Math.sin(x * 1.31 + k) -
+      4 * Math.sin(x / 3);
+    return x + "," + Math.round(y);
+  }).join(" ");
+  return { fill, points: "0,320 " + points + " 1400,320" };
+});
+
+type SkyAction =
+  | { action?: "decoration" }
+  | { action: "open"; code: string }
+  | { action: "pray"; disabled: boolean };
+export const Sky = memo(function Sky(props: SkyAction) {
   return (
     <div className="night-sky">
       <div className="depth" aria-hidden="true">
-        <div className="sun-disc" />
+        <div className="sun-disc">
+          <div className="sun-light" />
+        </div>
         {Array.from({ length: 26 }, (_, i) => (
           <i
             key={i}
@@ -314,51 +356,45 @@ export const Sky = memo(function Sky() {
         viewBox="0 0 1400 320"
         preserveAspectRatio="none"
       >
-        {["#913f42", "#622637", "#381729", "#200f1d"].map((fill, k) => {
-          const points = Array.from({ length: 701 }, (_, i) => {
-            const x = i * 2;
-            return (
-              x +
-              "," +
-              (95 +
-                k * 52 -
-                75 * Math.cos(x / 260 + k * 0.55) -
-                30 * Math.sin(x / 90 + k * 4) -
-                13 * Math.cos(x / 31 + k) -
-                6 * Math.sin(x / 12) -
-                5 * Math.sin(x * 1.31 + k) -
-                4 * Math.sin(x / 3))
-            );
-          }).join(" ");
-          return (
-            <polygon
-              key={k}
-              points={"0,320 " + points + " 1400,320"}
-              fill={fill}
-            />
-          );
-        })}
+        {ridges.map(({ fill, points }) => (
+          <polygon key={fill} fill={fill} points={points} />
+        ))}
       </svg>
       <div className="orbital">
-        <div className="flare" />
-        <div className="parallax">
-          <div className="arrival">
-            <div className="drift-lamp">
-              <div className="release">
-                <Lamp />
+        <div className="lamp-zoom">
+          <div className="flare" />
+          <div className="parallax">
+            <div className="arrival">
+              <div className="drift-lamp">
+                <div className="release">
+                  <Lamp />
+                </div>
               </div>
             </div>
           </div>
+          {props.action === "open" ? (
+            <Link
+              href={"/room/" + props.code}
+              className="lamp-hit"
+              aria-label="Vào phòng bằng đèn trời"
+            >
+              <span>Vào phòng</span>
+            </Link>
+          ) : (
+            props.action === "pray" && (
+              <button
+                disabled={props.disabled}
+                className="lamp-hit"
+                type="submit"
+                form="candle-form"
+                aria-label="Thắp nến bằng đèn trời"
+                title="Thắp nến cầu nguyện"
+              >
+                <span>Thắp nến</span>
+              </button>
+            )
+          )}
         </div>
-        <button
-          className="lamp-hit"
-          type="submit"
-          form="candle-form"
-          aria-label="Thắp nến bằng đèn trời"
-          title="Thắp nến cầu nguyện"
-        >
-          <span>Thắp nến</span>
-        </button>{" "}
       </div>
     </div>
   );

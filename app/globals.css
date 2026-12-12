@@ -1,11 +1,13 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
-  --night: #0f172a;
+  --night: #200f1d;
+  --page-width: min(88%, 1520px);
+  --bar-height: 92px;
   --amber: #f59e0b;
-  --gold: #ffc15b;
-  --muted: #adb9ce;
-  --line: #ffffff1b;
+  --gold: #ffce82;
+  --muted: #e4c6ba;
+  --line: #ffd7a82e;
   --serif: "Lora", Georgia, serif;
 }
 body {
@@ -76,84 +78,11 @@ strong {
   width: 34px;
   filter: drop-shadow(0 0 11px #f59e0b50);
 }
-.welcome {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: radial-gradient(ellipse at 53% 60%, #16233b44, transparent 65%);
-}
-.scene {
-  background:
-    linear-gradient(
-      to bottom,
-      #050a1750,
-      transparent 34%,
-      transparent 69%,
-      var(--night)
-    ),
-    url("/candle.webp") center 48% / cover;
-  position: relative;
-  height: clamp(165px, 32svh, 320px);
-}
-.scene .brand {
-  position: absolute;
-  left: 6%;
-  top: 24px;
-  text-shadow: 0 2px 9px #000;
-}
-.entry {
-  padding: 0 25px 30px;
-  display: grid;
-  place-items: center;
-  flex: 1;
-}
-.entry form {
-  width: min(100%, 410px);
-  text-align: center;
-}
-.entry h1 {
-  font-size: clamp(31px, 8.7vw, 46px);
-}
-.ornament {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  color: var(--gold);
-  font-size: 21px;
-  margin-bottom: 10px;
-  line-height: 1;
-}
-.ornament span {
-  height: 1px;
-  width: 67px;
-  background: linear-gradient(to right, transparent, #fbb446a8);
-  position: relative;
-}
-.ornament span:after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -1.5px;
-  height: 4px;
-  width: 4px;
-  transform: rotate(45deg);
-  background: var(--gold);
-}
-.ornament span:last-child {
-  transform: scaleX(-1);
-}
-.intro {
-  font-size: 15px;
-  max-width: 355px;
-  margin: 13px auto 26px;
-  line-height: 1.8;
-  text-wrap: balance;
-}
+
 label {
   display: block;
   text-align: left;
-  color: #f0f2f7;
+  color: #fff1df;
   font-weight: 500;
   font-size: 14px;
 }
@@ -165,9 +94,9 @@ input,
 textarea {
   width: 100%;
   display: block;
-  border: 1px solid #39445b;
+  border: 1px solid #ffcf9a66;
   border-radius: 13px;
-  background: #1a253b;
+  background: #230f1ba1;
   color: white;
   padding: 14px 16px;
   font-size: 16px;
@@ -177,7 +106,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #94a2b9;
+  color: #d4b9ac;
   font-size: 15px;
   letter-spacing: 0;
 }
@@ -210,8 +139,6 @@ textarea:focus {
 .outline,
 .small,
 .hint,
-.stats,
-.actions,
 .invite,
 .live {
   display: flex;
@@ -221,16 +148,16 @@ textarea:focus {
 }
 .gold,
 .outline {
-  border-radius: 13px;
-  padding: 14px 21px;
+  border-radius: 40px;
+  padding: 14px 24px;
   min-height: 52px;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
 }
 .gold {
-  background: linear-gradient(104deg, #ffc562, var(--amber));
-  color: #2d1d08;
+  background: #ffdc9d;
+  color: #4c1a17;
   box-shadow:
     0 6px 30px #f59e0b1a,
     inset 0 1px #fff6;
@@ -244,10 +171,9 @@ textarea:focus {
 }
 .outline {
   border: 1px solid #ffffff40;
-  background: #152036cc;
+  background: #35141d99;
 }
-.outline:hover,
-.card:hover {
+.outline:hover {
   border-color: var(--gold);
 }
 .entry .gold {
@@ -257,7 +183,7 @@ textarea:focus {
 }
 .hint {
   margin-top: 18px;
-  color: #9daac1;
+  color: #e4c6ba;
   font-size: 13px;
   gap: 7px;
 }
@@ -277,43 +203,19 @@ textarea:focus {
 .small:hover {
   color: var(--gold);
 }
-@media (max-width: 759px) {
-  .registration .scene {
-    height: clamp(140px, 23svh, 240px);
-  }
-  .registration .intro {
-    margin: 8px auto 16px;
-  }
-  .registration .ornament {
-    display: none;
-  }
-  .entry .hint {
-    margin-top: 10px;
-  }
-  .entry input {
-    padding-block: 11px;
-  }
-}
-
 .shell {
-  --night: #0b1221;
-  --line: rgba(171, 194, 233, 0.135);
-  --muted: #a7b4cc;
-  --gold: #ffc572;
   min-height: 100svh;
-  background:
-    radial-gradient(ellipse at 80% 0%, #18294188, transparent 66%), var(--night);
-  color: #f4f5fb;
+  background: var(--night);
+  color: #fff2df;
 }
 .appbar {
-  border-bottom: 1px solid var(--line);
-  background: #0d1526e8;
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 8;
 }
 .appbar nav,
 .container-main {
-  width: min(1280px, 92%);
+  width: var(--page-width);
   margin: auto;
 }
 .appbar nav,
@@ -341,8 +243,9 @@ textarea:focus {
   align-items: center;
 }
 .appbar nav {
-  height: 80px;
+  height: var(--bar-height);
   gap: 30px;
+  border-bottom: 1px solid var(--line);
 }
 .appbar .brand {
   color: #fff5e3;
@@ -355,7 +258,7 @@ textarea:focus {
   gap: 9px;
   border-left: 1px solid #97b2df40;
   padding-left: 28px;
-  color: #c4cfe2;
+  color: #ffead6;
   font-size: 14px;
   line-height: 26px;
 }
@@ -369,6 +272,9 @@ textarea:focus {
 }
 .account-button {
   gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   font-weight: 500;
   font-size: 14px;
 }
@@ -415,15 +321,9 @@ textarea:focus {
   background: linear-gradient(135deg, #c6eaff, #84abeb);
   color: #193c6a;
 }
-.welcome-sound {
-  position: absolute;
-  z-index: 9;
-  top: 30px;
-  right: 3%;
-}
 .player {
-  border: 1px solid #a3b9d737;
-  background: #121e32bb;
+  border: 1px solid #ffcc9857;
+  background: #40172288;
   border-radius: 40px;
   padding: 0 6px;
   backdrop-filter: blur(10px);
@@ -432,12 +332,12 @@ textarea:focus {
   font-size: 13px;
   gap: 9px;
   justify-content: center;
-  height: 39px;
+  height: 42px;
   padding: 0 7px;
 }
 .player button:first-child {
   color: var(--gold);
-  padding: 0 6px 0 10px;
+  padding: 0 8px 0 10px;
 }
 .player button + button {
   padding-left: 4px;
@@ -458,7 +358,7 @@ textarea:focus {
   position: absolute;
   right: 0;
   top: calc(100% + 13px);
-  background: #182338fa;
+  background: #341824fa;
   border: 1px solid #a1b7d333;
   padding: 8px;
   border-radius: 18px;
@@ -476,7 +376,7 @@ textarea:focus {
   padding: 11px 13px;
   line-height: 1.55;
   border-radius: 10px;
-  color: #e0e8f8;
+  color: #ffead6;
 }
 .popup button:hover,
 .popup a:hover {
@@ -522,7 +422,7 @@ textarea:focus {
   padding: 14px 0 4px;
   font-size: 12px;
   font-weight: 400;
-  color: #c4d6eb;
+  color: #e4c6ba;
 }
 .volume input {
   width: auto;
@@ -572,38 +472,6 @@ textarea:focus {
   gap: 12px;
   color: var(--gold);
 }
-.landscape {
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  border-radius: 26px;
-  background-color: #0d1e35;
-  border: 1px solid #9ebee342;
-  box-shadow: 0 18px 46px #03091733;
-  animation: appear 0.48s ease-out;
-}
-.landscape:before,
-.landscape:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-.landscape:before {
-  background: url("/lake.webp") 77% 48% / cover no-repeat;
-}
-.landscape:after {
-  z-index: -1;
-  background:
-    linear-gradient(
-      90deg,
-      #0b182bea 0%,
-      #0b192fbf 26%,
-      #0a1a3188 42%,
-      transparent 67%
-    ),
-    linear-gradient(0deg, #07162b91, transparent 35%);
-}
 .sanctuary {
   min-height: clamp(365px, 30vw, 415px);
   display: flex;
@@ -620,7 +488,7 @@ textarea:focus {
 .invite {
   justify-content: flex-start;
   gap: 17px;
-  color: #dce4f3;
+  color: #ffead6;
   font-size: 13px;
   flex-wrap: wrap;
   line-height: 1.4;
@@ -651,7 +519,7 @@ textarea:focus {
 }
 .invite button {
   gap: 8px;
-  min-height: 36px;
+  min-height: 44px;
 }
 .invite b {
   font-weight: 600;
@@ -680,8 +548,7 @@ textarea:focus {
   width: 17px;
   height: 17px;
 }
-.sanctuary h1,
-.banner h1 {
+.sanctuary h1 {
   font-size: clamp(35px, 3.55vw, 53px);
   line-height: 1.2;
   letter-spacing: -0.034em;
@@ -841,139 +708,6 @@ textarea:focus {
 .focused .community {
   display: none;
 }
-.focused .landscape:before {
-  background-size: auto 100%;
-  background-position: 77% center;
-}
-.focused .landscape:after {
-  background: linear-gradient(90deg, #071429f0, #081632bd 46%, transparent 73%);
-}
-.lights,
-.glints {
-  container-type: size;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-.aura,
-.sparks {
-  position: absolute;
-  left: 77%;
-  top: 30%;
-  width: 0;
-  height: 0;
-}
-.aura:before,
-.aura:after,
-.sparks:before {
-  content: "";
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(
-    closest-side,
-    #fffad79c,
-    #ffae2044 35%,
-    transparent
-  );
-  mix-blend-mode: screen;
-  animation: flicker 2.6s ease-in-out infinite;
-  opacity: 0.75;
-}
-.aura:after {
-  width: 145px;
-  height: 145px;
-  animation-duration: 1.35s;
-}
-.sparks:before {
-  animation: bright 2.7s ease-out forwards;
-}
-.wave,
-.wave:before {
-  width: 200px;
-  height: 200px;
-  position: absolute;
-  inset: -100px;
-  border: 1px solid #ffe491;
-  border-radius: 50%;
-  box-shadow:
-    0 0 12px #ffd58a,
-    inset 0 0 24px #ffbf42b3;
-  opacity: 0;
-  animation: blessing 2s ease-out forwards;
-}
-.wave:before {
-  content: "";
-  inset: -1px;
-  animation-delay: 0.26s;
-}
-@keyframes blessing {
-  0% {
-    transform: scale(0.1);
-    opacity: 0;
-  }
-  23% {
-    opacity: 0.68;
-  }
-  100% {
-    transform: scale(1.8);
-    opacity: 0;
-  }
-}
-.lights i,
-.glints i {
-  position: absolute;
-  display: block;
-  width: 3px;
-  height: 3px;
-  border-radius: 100%;
-  background: #fff5bf;
-  box-shadow:
-    0 0 6px 2px #ffb442,
-    0 0 16px 5px #ffab255e;
-  animation: drift 7s ease-in-out infinite;
-  opacity: 0;
-}
-.lights > i:nth-child(3n) {
-  width: 2px;
-  height: 2px;
-}
-.sparks i {
-  animation: scatter 1.8s ease-out forwards;
-  width: 4px;
-  height: 4px;
-}
-.lights > i:nth-child(even) {
-  animation-direction: reverse;
-}
-.glints i:nth-child(1) {
-  left: 51%;
-  top: 40%;
-}
-.glints i:nth-child(2) {
-  left: 68%;
-  top: 66%;
-  animation-delay: -2s;
-}
-.glints i:nth-child(3) {
-  left: 95%;
-  top: 45%;
-  animation-delay: -4s;
-}
-.glints i:nth-child(4) {
-  left: 27%;
-  top: 68%;
-  animation-delay: -3s;
-}
-.glints i:nth-child(5) {
-  left: 85%;
-  top: 55%;
-  animation-delay: -5s;
-}
-
 .community {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -992,7 +726,7 @@ textarea:focus {
 dialog {
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: linear-gradient(122deg, #162239, #121c30 90%);
+  background: #321523;
   padding: 26px 28px;
   box-shadow: 0 10px 32px #03061022;
 }
@@ -1133,8 +867,7 @@ dialog {
   gap: 5px;
   font-size: 13px;
 }
-.quiet,
-.empty {
+.quiet {
   text-align: center;
   padding: 28px 12px;
 }
@@ -1142,18 +875,14 @@ dialog {
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
-.quiet svg,
-.empty > svg {
+.quiet svg {
   display: block;
   color: var(--gold);
   width: 32px;
   height: 32px;
   margin: 0 auto 14px;
 }
-.empty p {
-  font-size: 14px;
-  margin-top: 8px;
-}
+
 .count {
   font:
     500 14px/1.5 "Be Vietnam Pro",
@@ -1228,89 +957,6 @@ tr:last-child td {
   width: 36px;
   font-size: 13px;
 }
-.banner {
-  display: flex;
-  align-items: center;
-  min-height: 310px;
-  padding: 46px;
-}
-.banner > div:last-child {
-  position: relative;
-  width: 64%;
-}
-.eyebrow {
-  color: #ffcc79;
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-.banner h1 {
-  margin-top: 10px;
-}
-.actions {
-  margin-top: 28px;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-}
-.actions button {
-  gap: 8px;
-}
-.topics-head {
-  margin: 34px 0 21px;
-}
-.topics-head input {
-  height: 44px;
-  margin: 0;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  position: relative;
-  overflow: hidden;
-  animation: appear 0.42s ease-out;
-}
-.card:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.1;
-  background: url("/lake.webp") right center/cover;
-  mask-image: linear-gradient(90deg, transparent, black);
-  pointer-events: none;
-}
-.card > div {
-  position: relative;
-}
-.card:hover {
-  box-shadow: 0 12px 32px #01060f55;
-  border-color: #f2b34f77;
-}
-.topic-code {
-  font-size: 12px;
-  color: #adbcd1;
-  letter-spacing: 0.07em;
-}
-.card h3 {
-  margin-top: 8px;
-  font-size: 24px;
-}
-.stats {
-  justify-content: flex-start;
-  padding-top: 24px;
-  margin-top: auto;
-  font-size: 13px;
-  color: #c1cee1;
-  gap: 7px;
-}
-.stats svg {
-  width: 17px;
-  color: var(--gold);
-}
-.stats svg + svg {
-  margin-left: 14px;
-}
 .small {
   font-size: 14px;
   gap: 7px;
@@ -1322,13 +968,13 @@ dialog {
   width: min(450px, 93%);
   color: inherit;
   box-shadow: 0 20px 60px #0006;
-  background: #162137;
+  background: #321523;
 }
 dialog[open] {
   animation: appear 0.25s ease-out;
 }
 dialog::backdrop {
-  background: #050a16bd;
+  background: #160915b8;
   backdrop-filter: blur(7px);
 }
 
@@ -1386,114 +1032,11 @@ dialog::backdrop {
     box-shadow: 0 0 18px 19px #ffb33900;
   }
 }
-@keyframes drift {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translate(0, 15px);
-  }
-  28% {
-    opacity: 0.64;
-  }
-  55% {
-    transform: translate(-12px, -15px);
-    opacity: 0.14;
-  }
-  70% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate(10px, -52px);
-  }
-}
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 0.26;
-    transform: translate(-50%, -50%) scale(0.81);
-  }
-  41% {
-    opacity: 0.75;
-    transform: translate(-51%, -52%) scale(1.1);
-  }
-  47% {
-    opacity: 0.5;
-  }
-  62% {
-    opacity: 0.86;
-  }
-  71% {
-    opacity: 0.66;
-  }
-}
-@keyframes bright {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.3);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(3);
-  }
-}
-@keyframes scatter {
-  0% {
-    opacity: 0;
-    transform: translate(0, 25px);
-  }
-  22% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.35);
-  }
-}
-
-@media (min-width: 760px) {
-  .welcome {
-    display: grid;
-    grid-template-columns: 52% 48%;
-  }
-  .scene {
-    height: 100%;
-    background:
-      linear-gradient(90deg, transparent 70%, #0f172a4a 85%, var(--night)),
-      url("/candle.webp") 49% center/cover;
-  }
-  .scene .brand {
-    left: 7%;
-    top: 5%;
-    font-size: 27px;
-  }
-  .scene .brand svg {
-    width: 41px;
-  }
-  .entry {
-    padding: 76px 8% 52px 2%;
-  }
-  .entry h1 {
-    font-size: clamp(34px, 3.55vw, 50px);
-  }
-  .ornament {
-    margin-bottom: 23px;
-  }
-  .intro {
-    font-size: 16px;
-    margin: 16px auto 36px;
-  }
-}
 @media (max-width: 1150px) {
   .hero-content {
     width: 64%;
   }
-  .appbar nav,
-  .container-main {
-    width: 94%;
-  }
+
   .community {
     gap: 16px;
     margin-top: 18px;
@@ -1559,28 +1102,12 @@ dialog::backdrop {
   .hero-content {
     width: 68%;
   }
-  .landscape:before,
-  .focused .landscape:before {
-    background-position: 68% center;
-  }
-  .landscape:after {
-    background: linear-gradient(
-      90deg,
-      #0a172eef,
-      #0c1c3299 58%,
-      transparent 82%
-    );
-  }
   .invite {
     gap: 10px;
     font-size: 12px;
   }
   .invite .invite-link:before {
     margin-right: 0;
-  }
-  .aura,
-  .sparks {
-    left: 82%;
   }
   .composer {
     max-width: 390px;
@@ -1606,7 +1133,10 @@ dialog::backdrop {
     font-size: 17px;
   }
   .account-button .profile-name {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .members td .avatar {
     width: 30px;
@@ -1643,13 +1173,13 @@ dialog::backdrop {
   }
 }
 @media (max-width: 759px) {
-  .appbar nav,
-  .container-main {
-    width: 92%;
+  :root {
+    --page-width: 92%;
+    --bar-height: 62px;
   }
   .appbar nav {
     gap: 8px;
-    height: 66px;
+    height: var(--bar-height);
   }
   .appbar .brand {
     font-size: 20px;
@@ -1675,11 +1205,12 @@ dialog::backdrop {
     font-size: 12px;
   }
   .player {
-    height: 36px;
-    padding: 0 3px;
+    height: 44px;
+    padding: 0;
   }
   .player button {
-    height: 35px;
+    height: 44px;
+    min-width: 44px;
     padding: 0 5px;
     gap: 3px;
   }
@@ -1689,11 +1220,7 @@ dialog::backdrop {
   .player button:first-child {
     padding: 0 7px;
   }
-  .welcome-sound {
-    top: 22px;
-    right: 5%;
-  }
-  .shell .sound-list {
+  .nav-tools:has(.account) .sound-list {
     right: -60px;
   }
   .container-main {
@@ -1707,44 +1234,8 @@ dialog::backdrop {
   .mobile-back a {
     font-size: 13px;
   }
-  .landscape {
-    border-radius: 21px;
-  }
-  .sanctuary,
-  .banner {
-    display: block;
-    padding: clamp(178px, 48vw, 278px) 20px 22px;
-    background: #0e1e35;
-  }
-  .sanctuary:before,
-  .banner:before,
-  .focused .landscape:before {
-    height: clamp(215px, 57vw, 330px);
-    background-size: cover;
-    background-position: 94% 44%;
-  }
-  .landscape:after,
-  .focused .landscape:after {
-    height: clamp(216px, 57vw + 1px, 331px);
-    background: linear-gradient(
-      0deg,
-      #0e1e35 1%,
-      #0e1e35cf 12%,
-      transparent 43%
-    );
-  }
-  .hero-content,
-  .banner > div:last-child {
+  .hero-content {
     width: 100%;
-  }
-  .aura,
-  .sparks {
-    left: calc(94% - 51cqh);
-    top: 29%;
-  }
-  .lights,
-  .glints {
-    height: clamp(215px, 57vw, 330px);
   }
   .invite {
     gap: 0 10px;
@@ -1762,7 +1253,7 @@ dialog::backdrop {
     padding: 7px 10px;
   }
   .invite button {
-    min-height: 32px;
+    min-height: 44px;
   }
   .invite .invite-link:before {
     display: none;
@@ -1776,8 +1267,7 @@ dialog::backdrop {
   .focus-btn svg {
     width: 16px;
   }
-  .sanctuary h1,
-  .banner h1 {
+  .sanctuary h1 {
     font-size: clamp(26px, 7.45vw, 38px);
     margin: 12px 0 0;
     line-height: 1.24;
@@ -1900,46 +1390,6 @@ dialog::backdrop {
     min-height: 0;
     padding-top: clamp(240px, 39svh, 390px);
   }
-  .focused .landscape:before,
-  .focused .landscape:after,
-  .focused .lights {
-    height: clamp(290px, 39svh + 50px, 440px);
-    background-position: 81% center;
-  }
-  .focused .invite .live {
-    display: none;
-  }
-  .focused .aura,
-  .focused .sparks {
-    left: calc(81% - 12cqh);
-  }
-  .dashboard {
-    padding-top: 18px;
-  }
-  .banner {
-    padding-top: clamp(172px, 45vw, 250px);
-  }
-  .actions {
-    margin-top: 20px;
-  }
-  .actions button {
-    font-size: 14px;
-    gap: 6px;
-    min-height: 46px;
-    padding: 12px 16px;
-  }
-  .eyebrow {
-    font-size: 11px;
-  }
-  .topics-head {
-    margin: 23px 0 16px;
-  }
-  .topics-head .with-icon {
-    width: 100%;
-  }
-  .card h3 {
-    font-size: 21px;
-  }
 }
 @media (max-width: 410px) {
   .invite button {
@@ -1951,12 +1401,7 @@ dialog::backdrop {
   }
 }
 @media (max-width: 380px) {
-  .actions button {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-  .panel,
-  .landscape {
+  .panel {
     padding-inline: 14px;
   }
   .members td .avatar {
@@ -1968,7 +1413,7 @@ dialog::backdrop {
   .account-button > svg {
     display: none;
   }
-  .shell .sound-list {
+  .nav-tools:has(.account) .sound-list {
     right: -44px;
   }
 }
@@ -1978,9 +1423,5 @@ dialog::backdrop {
   *:after {
     animation: none !important;
     transition: none !important;
-  }
-  .lights,
-  .glints {
-    display: none;
   }
 }

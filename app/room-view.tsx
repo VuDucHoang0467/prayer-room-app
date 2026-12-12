@@ -6,11 +6,9 @@ import {
   ArrowUp,
   Check,
   ChevronDown,
-  Copy,
   Feather,
   Flame,
   History,
-  Link2,
   LoaderCircle,
   Maximize2,
   Minimize2,
@@ -29,11 +27,23 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { api, Alert } from "./shared";
+import { api, Alert, rememberRoom } from "./shared";
 import { Avatar } from "./avatar";
 import { useMusic } from "./music";
 import { Sky, useRitual } from "./lantern";
-import "./ritual.css";
+import { Invite } from "./invite";
+
+// One browser client per tab. A quick return to the same room must wait for
+// the old channel to leave before subscribing to that room again.
+function createRoomClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
+let roomClient: ReturnType<typeof createRoomClient> | undefined;
+const leaving = new Map<string, Promise<unknown>>();
 
 type Snapshot = {
   id: string;
@@ -86,93 +96,18 @@ function Time({ value, now }: { value: string; now: number }) {
   );
 }
 
-function Invite({ code, online }: { code: string; online: boolean }) {
-  const [copied, setCopied] = useState("");
-  const [fallback, setFallback] = useState("");
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(""), 2500);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  async function copy(kind: "code" | "link") {
-    const content = kind === "code" ? code : location.origin + "/join/" + code;
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopied(kind);
-      setFallback("");
-    } catch {
-      setFallback(content);
-    }
-  }
-  return (
-    <>
-      <div className="invite">
-        <span className={"live" + (online ? " online" : "")}>
-          <i />
-          {online ? "Trực tuyến" : "Đang đồng bộ"}
-        </span>
-        <button
-          type="button"
-          onClick={() => copy("code")}
-          title="Sao chép mã phòng"
-          aria-label={"Sao chép mã phòng " + code}
-        >
-          <span>Mã phòng</span>
-          <b>{code}</b>
-          {copied === "code" ? <Check /> : <Copy />}
-        </button>
-        <button
-          aria-label={
-            copied === "link" ? "Đã sao chép" : "Sao chép liên kết mời"
-          }
-          className="invite-link"
-          type="button"
-          title="Sao chép liên kết mời"
-          onClick={() => copy("link")}
-        >
-          {copied === "link" ? (
-            <>
-              <Check />
-              Đã sao chép
-            </>
-          ) : (
-            <>
-              <Link2 />
-              <span className="invite-long">Sao chép liên kết mời</span>
-              <span className="invite-mini">Link mời</span>
-            </>
-          )}
-        </button>
-      </div>
-      <span role="status" className="sr-only">
-        {copied === "code"
-          ? "Đã sao chép mã phòng"
-          : copied === "link"
-            ? "Đã sao chép liên kết mời"
-            : ""}
-      </span>
-      {fallback && (
-        <input
-          readOnly
-          aria-label="Sao chép thủ công"
-          onFocus={(e) => e.target.select()}
-          value={fallback}
-        />
-      )}
-    </>
-  );
-}
-
 function PrayerHero({
   room,
   token,
   code,
   online,
+  loadError,
   refresh,
   focus,
   toggle,
 }: {
-  room: Snapshot;
+  room: Snapshot | undefined;
+  loadError: string;
   token: string;
   code: string;
   online: boolean;
@@ -208,7 +143,34 @@ function PrayerHero({
     }
     chime();
   }
-  const scope = useRitual(room.total, focus);
+  const scope = useRitual(room?.total, focus);
+  if (!room)
+    return (
+      <section
+        ref={scope}
+        className="sanctuary ritual"
+        aria-label="Phòng cầu nguyện"
+      >
+        <Sky />
+        <div className="hero-content">
+          {loadError ? (
+            <>
+              <Alert message={loadError} />
+              <Link
+                className="outline w-fit"
+                href={"/join/" + encodeURIComponent(code)}
+              >
+                <UserRoundPlus size={17} /> Tham gia phòng
+              </Link>
+            </>
+          ) : (
+            <div className="waiting" role="status">
+              <LoaderCircle size={21} className="animate-spin" /> Đang mở phòng…
+            </div>
+          )}
+        </div>
+      </section>
+    );
   const today = room.members.reduce((sum, m) => sum + m.today, 0);
   return (
     <section
@@ -216,7 +178,7 @@ function PrayerHero({
       className={"sanctuary ritual" + (left ? " lit" : "")}
       aria-label="Phòng cầu nguyện"
     >
-      <Sky />
+      <Sky action="pray" disabled={busy || !!left} />
       <button
         className="focus-btn"
         type="button"
@@ -226,7 +188,7 @@ function PrayerHero({
       >
         {focus ? <Minimize2 /> : <Maximize2 />}
       </button>
-      <div className="hero-content">
+      <div className="hero-content scene-enter">
         <Invite code={code} online={online} />
         <h1>{room.title}</h1>
         {room.description && <p className="description">{room.description}</p>}
@@ -274,10 +236,9 @@ function PrayerHero({
             )}
           </button>
         </form>
-        <Alert message={error} />
+        <Alert message={error || loadError} />
       </div>
-      <div className="room-foot">
-        {" "}
+      <div className="room-foot scene-enter">
         <div className="metrics" aria-live="polite">
           <div>
             <Flame />
@@ -516,6 +477,9 @@ export default function Room({ code, token }: { code: string; token: string }) {
   }, [token, code]);
   const id = room?.id;
   useEffect(() => {
+    if (id) rememberRoom(token, code);
+  }, [id, token, code]);
+  useEffect(() => {
     const load = () => {
       if (!document.hidden) void refresh();
     };
@@ -537,22 +501,34 @@ export default function Room({ code, token }: { code: string; token: string }) {
   }, [room, refresh]);
   useEffect(() => {
     if (!id) return;
-    const db = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    );
+    const db = (roomClient ??= createRoomClient());
+    let closed = false;
     let timer: ReturnType<typeof setTimeout>;
-    const channel = db
-      .channel("room:" + id)
-      .on("broadcast", { event: "refresh" }, () => {
-        clearTimeout(timer);
-        timer = setTimeout(refresh, 100);
-      })
-      .subscribe((status) => setOnline(status === "SUBSCRIBED"));
+    let channel: ReturnType<typeof db.channel> | undefined;
+    async function connect(roomId: string) {
+      await leaving.get(roomId);
+      if (closed) return;
+      channel = db
+        .channel("room:" + roomId)
+        .on("broadcast", { event: "refresh" }, () => {
+          if (closed) return;
+          clearTimeout(timer);
+          timer = setTimeout(refresh, 100);
+        })
+        .subscribe((status) => {
+          if (!closed) setOnline(status === "SUBSCRIBED");
+        });
+    }
+    void connect(id);
     return () => {
+      closed = true;
       clearTimeout(timer);
-      void db.removeChannel(channel);
+      if (channel) {
+        leaving.set(
+          id,
+          db.removeChannel(channel).finally(() => leaving.delete(id)),
+        );
+      }
     };
   }, [id, refresh]);
 
@@ -564,46 +540,32 @@ export default function Room({ code, token }: { code: string; token: string }) {
           Chủ đề của tôi
         </Link>
       </div>
-      <Alert message={error} />
-      {!room ? (
-        error ? (
-          <Link className="outline" href={"/join/" + encodeURIComponent(code)}>
-            <UserRoundPlus size={17} />
-            Tham gia phòng
-          </Link>
-        ) : (
-          <div className="loading" role="status">
-            <LoaderCircle size={25} className="animate-spin" />
-            Đang mở phòng…
+      <PrayerHero
+        {...{ room, token, code, refresh, focus, toggle }}
+        online={online && !error}
+        loadError={error}
+      />
+      {room && (
+        <div id="community" className="community" data-tab={tab}>
+          <div className="mobile-tabs">
+            <button
+              aria-pressed={tab === "feed"}
+              onClick={() => setTab("feed")}
+            >
+              <History size={17} />
+              Hoạt động
+            </button>
+            <button
+              aria-pressed={tab === "members"}
+              onClick={() => setTab("members")}
+            >
+              <UsersRound size={17} />
+              Thành viên ({room.members.length})
+            </button>
           </div>
-        )
-      ) : (
-        <>
-          <PrayerHero
-            {...{ room, token, code, refresh, focus, toggle }}
-            online={online && !error}
-          />
-          <div id="community" className="community" data-tab={tab}>
-            <div className="mobile-tabs">
-              <button
-                aria-pressed={tab === "feed"}
-                onClick={() => setTab("feed")}
-              >
-                <History size={17} />
-                Hoạt động
-              </button>
-              <button
-                aria-pressed={tab === "members"}
-                onClick={() => setTab("members")}
-              >
-                <UsersRound size={17} />
-                Thành viên ({room.members.length})
-              </button>
-            </div>
-            <Activity logs={room.logs} />
-            <Members members={room.members} me={token.split(".")[0]} />
-          </div>
-        </>
+          <Activity logs={room.logs} />
+          <Members members={room.members} me={token.split(".")[0]} />
+        </div>
       )}
     </main>
   );
