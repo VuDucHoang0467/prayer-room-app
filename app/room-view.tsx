@@ -28,11 +28,12 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type CSSProperties,
 } from "react";
 import { api, Alert } from "./shared";
 import { Avatar } from "./avatar";
 import { useMusic } from "./music";
+import { Sky, useRitual } from "./lantern";
+import "./ritual.css";
 
 type Snapshot = {
   id: string;
@@ -121,6 +122,9 @@ function Invite({ code, online }: { code: string; online: boolean }) {
           {copied === "code" ? <Check /> : <Copy />}
         </button>
         <button
+          aria-label={
+            copied === "link" ? "Đã sao chép" : "Sao chép liên kết mời"
+          }
           className="invite-link"
           type="button"
           title="Sao chép liên kết mời"
@@ -134,7 +138,8 @@ function Invite({ code, online }: { code: string; online: boolean }) {
           ) : (
             <>
               <Link2 />
-              Sao chép liên kết mời
+              <span className="invite-long">Sao chép liên kết mời</span>
+              <span className="invite-mini">Link mời</span>
             </>
           )}
         </button>
@@ -158,42 +163,6 @@ function Invite({ code, online }: { code: string; online: boolean }) {
   );
 }
 
-function Lights({ total }: { total: number }) {
-  const [openingTotal] = useState(total);
-  return (
-    <div className="lights" aria-hidden="true">
-      <div className="aura" />
-      {Array.from({ length: 22 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: 4 + ((i * 37) % 93) + "%",
-            top: 12 + ((i * 19) % 83) + "%",
-            animationDuration: 5 + (i % 7) + "s",
-            animationDelay: -i * 1.71 + "s",
-          }}
-        />
-      ))}
-      {total > openingTotal && (
-        <div className="sparks" key={total}>
-          <div className="wave" />
-          {Array.from({ length: 32 }, (_, i) => (
-            <i
-              key={i}
-              style={
-                {
-                  "--dx": Math.sin(i * 2.4) * (42 + i * 4) + "px",
-                  "--dy": -50 - (i % 9) * 17 + "px",
-                  animationDelay: (i % 8) * 0.095 + "s",
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 function PrayerHero({
   room,
   token,
@@ -239,13 +208,15 @@ function PrayerHero({
     }
     chime();
   }
+  const scope = useRitual(room.total, focus);
   const today = room.members.reduce((sum, m) => sum + m.today, 0);
   return (
     <section
-      className={"sanctuary landscape" + (left ? " lit" : "")}
+      ref={scope}
+      className={"sanctuary ritual" + (left ? " lit" : "")}
       aria-label="Phòng cầu nguyện"
     >
-      <Lights total={room.total} />
+      <Sky />
       <button
         className="focus-btn"
         type="button"
@@ -259,24 +230,7 @@ function PrayerHero({
         <Invite code={code} online={online} />
         <h1>{room.title}</h1>
         {room.description && <p className="description">{room.description}</p>}
-        <div className="metrics" aria-live="polite">
-          <div>
-            <Flame />
-            <strong key={room.total}>{count(room.total)}</strong>
-            <span>lượt cầu nguyện</span>
-          </div>
-          <div>
-            <Sun />
-            <strong key={today}>{count(today)}</strong>
-            <span>hôm nay</span>
-          </div>
-          <div>
-            <UsersRound />
-            <strong>{room.members.length}</strong>
-            <span>thành viên</span>
-          </div>
-        </div>
-        <form className="composer" onSubmit={pray}>
+        <form id="candle-form" className="composer" onSubmit={pray}>
           <div className="with-icon">
             <Feather size={18} />
             <input
@@ -321,6 +275,39 @@ function PrayerHero({
           </button>
         </form>
         <Alert message={error} />
+      </div>
+      <div className="room-foot">
+        {" "}
+        <div className="metrics" aria-live="polite">
+          <div>
+            <Flame />
+            <strong key={room.total}>{count(room.total)}</strong>
+            <span>lượt cầu nguyện</span>
+          </div>
+          <div>
+            <Sun />
+            <strong key={today}>{count(today)}</strong>
+            <span>hôm nay</span>
+          </div>
+          <div>
+            <UsersRound />
+            <strong>{room.members.length}</strong>
+            <span>thành viên</span>
+          </div>
+        </div>
+        <a
+          href="#community"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("community")?.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            });
+          }}
+        >
+          Hoạt động nhóm <ArrowDown size={16} />
+        </a>
       </div>
     </section>
   );
@@ -596,7 +583,7 @@ export default function Room({ code, token }: { code: string; token: string }) {
             {...{ room, token, code, refresh, focus, toggle }}
             online={online && !error}
           />
-          <div className="community" data-tab={tab}>
+          <div id="community" className="community" data-tab={tab}>
             <div className="mobile-tabs">
               <button
                 aria-pressed={tab === "feed"}

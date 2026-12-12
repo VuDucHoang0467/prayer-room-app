@@ -1,0 +1,472 @@
+.shell:has(.room-page) {
+  --night: #200f1d;
+  --muted: #d9b7b3;
+  --line: #ffd7a825;
+  --gold: #ffce82;
+  background: var(--night);
+  color: #fff2df;
+}
+.shell:has(.room-page) .appbar {
+  background: transparent;
+  position: absolute;
+  inset: 0 0 auto;
+  border: none;
+}
+.shell:has(.room-page) .appbar nav {
+  width: min(88%, 1520px);
+  height: 92px;
+  border-bottom: 1px solid var(--line);
+}
+.shell:has(.room-page) :is(.back-link, .account-button, .player button) {
+  color: #ffead6;
+}
+.shell:has(.room-page) .player {
+  background: #40172288;
+  border-color: #ffcc984d;
+}
+main.room-page {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.room-page:not(:has(.ritual)) {
+  padding: 120px 6%;
+}
+.room-page > .alert {
+  position: relative;
+  top: 98px;
+  z-index: 4;
+}
+.room-page .ritual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  padding: clamp(150px, 18vh, 220px) max(6vw, (100vw - 1520px)/2) 155px;
+  background: linear-gradient(#371323, #9e372c 60%, #200f1d);
+}
+.night-sky,
+.depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.night-sky {
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 58% 83% at 76% 53%,
+    #f39246 0%,
+    #ba4628 35%,
+    #76202a 65%,
+    #391122 100%
+  );
+}
+.night-sky:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #240b1b99, transparent 61%),
+    linear-gradient(0deg, #200f1d 0%, transparent 26%);
+  z-index: 1;
+}
+.sun-disc,
+.orbital {
+  position: absolute;
+  left: 75%;
+  top: 51%;
+  translate: -50% -50%;
+}
+.sun-disc {
+  width: min(35vw, 60vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#ffda8e, #ffb051 55%, #ffc2642b);
+  box-shadow: 0 0 100px #ff98245c;
+}
+.sun-disc:before,
+.sun-disc:after {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  border: 1px solid #ffdf9970;
+  border-radius: 50%;
+}
+.sun-disc:after {
+  inset: -9%;
+  opacity: 0.45;
+}
+.mountains {
+  position: absolute;
+  bottom: -2px;
+  width: 100%;
+  height: 43%;
+}
+.orbital {
+  width: min(30vw, 50vh);
+  z-index: 2;
+  top: 53%;
+}
+.silk {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 25px #5e080e5c);
+}
+.fringe {
+  transform-origin: 200px 398px;
+  animation: sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+.flare {
+  position: absolute;
+  inset: -20%;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    #fffbd9,
+    #ffbc42aa 50%,
+    transparent
+  );
+}
+.depth i {
+  position: absolute;
+  aspect-ratio: 0.8;
+  border-radius: 42% 42% 30% 30%;
+  background: linear-gradient(#ce541d, #ffcb54 65%, #fffbb1);
+  box-shadow: 0 0 12px #ff9916;
+  animation: ascend linear infinite;
+  opacity: 0.75;
+}
+@keyframes ascend {
+  0% {
+    transform: translate(-2vw, 26vh) rotate(-12deg);
+    opacity: 0;
+  }
+  22%,
+  72% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(4vw, -64vh) rotate(14deg);
+    opacity: 0;
+  }
+}
+.ritual .hero-content {
+  width: 53%;
+  max-width: 810px;
+}
+.ritual h1 {
+  font-size: clamp(52px, min(6.4vw, 11vh), 112px);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+  margin: 32px 0 22px;
+  text-shadow: none;
+  color: #fff2dc;
+}
+.ritual h1:lang(vi) {
+  line-height: 1.16;
+}
+.ritual .description {
+  color: #ffe6cc;
+  font-size: clamp(16px, 1.25vw, 21px);
+}
+.ritual .invite {
+  color: #ffead8;
+}
+.ritual .live {
+  background: #36131a70;
+}
+.ritual .composer {
+  margin-top: 36px;
+  max-width: 650px;
+  align-items: stretch;
+}
+.ritual .composer .with-icon input {
+  background: #270f1c80;
+  border-color: #ffcf9a75;
+  border-radius: 50px;
+  color: #fff5ea;
+}
+.ritual .composer input::placeholder,
+.ritual .composer .with-icon > svg {
+  color: #f9dcca;
+}
+.ritual .pray-btn {
+  background: #ffdc9d;
+  color: #4c1a17;
+  border-radius: 50px;
+  box-shadow: 0 5px 26px #e5551740;
+}
+.ritual .focus-btn {
+  right: 6%;
+  top: 118px;
+  background: #3e142648;
+  color: #ffefde;
+  border-radius: 50%;
+}
+.room-foot,
+.room-foot a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.room-foot {
+  position: absolute;
+  bottom: 0;
+  left: max(6vw, (100vw - 1520px)/2);
+  right: max(6vw, (100vw - 1520px)/2);
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+.room-foot .metrics {
+  margin: 30px 0;
+  color: #e2c6b2;
+}
+.room-foot a {
+  font-size: 14px;
+  color: #ffdc9d;
+  min-height: 44px;
+}
+.room-foot a svg {
+  animation: hint 1.4s ease-in-out infinite alternate;
+}
+@keyframes hint {
+  to {
+    transform: translateY(6px);
+  }
+}
+.room-page.focused :is(.room-foot, .invite) {
+  display: none;
+}
+.room-page .community {
+  width: min(88%, 1520px);
+  margin: 0 auto;
+  padding: 64px 0 100px;
+  gap: 6vw;
+  border-top: 1px solid var(--line);
+}
+.room-page .community > .panel {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.room-page .community h2 {
+  font-size: clamp(22px, 2vw, 36px);
+  color: #ffecd6;
+}
+.community
+  :is(.segmented, .segmented button[aria-pressed="true"], .timeline p) {
+  background-color: #ffcc9912;
+}
+.community :is(time, th, td, .segmented button) {
+  color: #eacbbb;
+}
+.community .timeline li {
+  border-color: var(--line);
+}
+.room-page .community .timeline li:not(:last-child):before {
+  background: var(--line);
+}
+@media (min-width: 760px) and (max-width: 1100px) {
+  .ritual .composer {
+    flex-direction: column;
+  }
+  .ritual .invite {
+    gap: 10px;
+  }
+  .ritual .hero-content {
+    width: 56%;
+  }
+  .ritual .composer .with-icon {
+    flex: auto;
+  }
+}
+@media (max-width: 759px) {
+  .shell:has(.room-page) .appbar nav {
+    width: 92%;
+    height: 62px;
+  }
+  .room-page .mobile-back {
+    position: absolute;
+    z-index: 4;
+    top: 64px;
+    left: 5%;
+  }
+  .room-page .mobile-back a {
+    color: #ffebd1;
+  }
+  .room-page .ritual {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(345px, 47svh, 520px) 5% 0;
+  }
+  .ritual .hero-content {
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+  }
+  .ritual .night-sky {
+    height: clamp(405px, 55svh, 595px);
+    background: radial-gradient(
+      ellipse at 50% 55%,
+      #ffad60,
+      #ac3e28 39%,
+      #441225 80%
+    );
+  }
+  .ritual .night-sky:after {
+    background: linear-gradient(0deg, #200f1d 2%, transparent 31%);
+  }
+  .ritual .sun-disc,
+  .ritual .orbital {
+    left: 50%;
+    top: 54%;
+    width: min(61vw, 31svh);
+  }
+  .ritual .orbital {
+    width: min(48vw, 25svh);
+    top: 57%;
+  }
+  .room-page .ritual {
+    background: #200f1d;
+  }
+  .ritual .invite {
+    justify-content: center;
+    gap: 14px;
+  }
+  .ritual .invite .live {
+    position: static;
+    background: none;
+    padding: 0;
+    border: 0;
+  }
+  .ritual .invite button:first-of-type span {
+    display: none;
+  }
+  .ritual .focus-btn {
+    top: 73px;
+    right: 5%;
+  }
+  .ritual h1 {
+    font-size: clamp(33px, 9vw, 52px);
+    margin: 12px 0;
+  }
+  .ritual .description {
+    font-size: 14px;
+    margin: 0;
+  }
+  .ritual .composer {
+    margin-top: 20px;
+  }
+  .ritual .room-foot {
+    position: static;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 22px;
+    gap: 0;
+  }
+  .ritual .metrics {
+    width: 100%;
+    margin: 17px 0 0;
+  }
+  .ritual .room-foot a {
+    font-size: 12px;
+  }
+  .room-page .community {
+    width: 90%;
+    padding: 16px 0 70px;
+  }
+  .room-page.focused .ritual {
+    justify-content: center;
+    padding-bottom: 25px;
+  }
+  .room-page.focused .night-sky {
+    height: 55svh;
+  }
+}
+.ritual .invite-mini {
+  display: none;
+}
+.release {
+  position: relative;
+}
+.lamp-hit {
+  pointer-events: auto;
+  position: absolute;
+  inset: 14% 8% 32%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.lamp-hit span {
+  color: #ffefce;
+  background: #3d1319ed;
+  padding: 8px 16px;
+  border-radius: 32px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.lamp-hit:focus-visible span {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .lamp-hit:hover span {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ritual:has(.pray-btn:disabled) .lamp-hit {
+  pointer-events: none;
+}
+.ritual .depth i {
+  clip-path: inset(0 round 38%);
+  box-shadow: inset 0 0 3px #fff9;
+}
+.ritual .depth {
+  mask-image: linear-gradient(transparent 7%, black 25%);
+}
+@media (max-width: 375px), (min-width: 760px) and (max-width: 930px) {
+  .ritual .invite-long {
+    display: none;
+  }
+  .ritual .invite-mini {
+    display: inline;
+  }
+  .ritual .invite {
+    gap: 9px;
+  }
+}
+@media (max-width: 375px) {
+  .room-page .ritual {
+    padding-top: max(306px, 45svh);
+  }
+  .ritual .night-sky {
+    height: max(356px, 53svh);
+  }
+  .ritual .orbital {
+    width: 43vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-sky *,
+  .room-foot a svg {
+    animation: none !important;
+  }
+}
