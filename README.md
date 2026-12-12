@@ -12,7 +12,9 @@
 
 ## Quyền truy cập
 
-Ứng dụng dùng tên đã cắt khoảng trắng, chuẩn hóa Unicode và so khớp không phân biệt hoa thường. Bất kỳ ai biết tên đều có thể vào lại tài khoản đó. Chỉ nên dùng cho nhóm tin cậy. Tránh đưa thông tin nhạy cảm vào lời nhắn. Trên máy dùng chung, chọn **Đổi tài khoản** khi rời đi.
+Đăng ký với tên đăng nhập, tên hiển thị và mật khẩu riêng. Tên đăng nhập gồm 1–40 chữ cái ASCII hoặc chữ số, tự bỏ khoảng trắng hai đầu và lưu bằng chữ thường. Tên hiển thị dài tối đa 40 ký tự, hỗ trợ tiếng Việt và dùng cho cả bảng thành viên lẫn lịch sử cầu nguyện.
+
+Mật khẩu tài khoản dài tối thiểu 8 ký tự, được băm bằng scrypt với salt ngẫu nhiên riêng. Mật khẩu phòng được kiểm tra độc lập. Trên máy dùng chung, chọn **Đổi tài khoản** khi rời đi.
 
 Phiên trong localStorage có chữ ký máy chủ và hết hạn sau 90 ngày. Đổi khóa máy chủ cũng làm mất hiệu lực phiên cũ. API kiểm tra mật khẩu phòng đã băm scrypt, kiểm tra thành viên và giới hạn tần suất. Giới hạn thử mật khẩu áp dụng theo tiến trình. Khoảng nghỉ 3 giây giữa các lượt được thực thi trong PostgreSQL bằng khóa hàng.
 

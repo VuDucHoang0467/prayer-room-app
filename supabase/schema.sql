@@ -1,9 +1,10 @@
 create table public.users (
   id uuid primary key default gen_random_uuid(),
-  username text unique not null check (username = btrim(username) and length(username) between 1 and 40),
+  username text unique not null check (username ~ '^[a-z0-9]{1,40}$'),
+  nickname text not null check (nickname = btrim(nickname) and length(nickname) between 1 and 40),
+  password_hash text not null check (password_hash ~ '^[a-f0-9]{32}:[a-f0-9]{128}$'),
   created_at timestamptz not null default now()
 );
-create unique index users_folded on public.users (lower(username));
 
 create table public.topics (
   id uuid primary key default gen_random_uuid(),
@@ -55,12 +56,6 @@ end $$;
 create trigger on_member after insert on public.topic_members for each row execute function public.signal_room();
 create trigger on_prayer after insert on public.prayer_logs for each row execute function public.signal_room();
 
-create function public.identify(p_name text) returns public.users language sql set search_path = '' as $$
-  insert into public.users (username) values (p_name)
-  on conflict (lower(username)) do update set username = users.username
-  returning *;
-$$;
-
 create function public.create_room(p_code text,p_title text,p_description text,p_hash text,p_user uuid)
 returns void language plpgsql set search_path = '' as $$
 declare room_id uuid;
@@ -92,26 +87,26 @@ language sql stable set search_path = '' as $$
     from public.topics t join public.topic_members m on t.id=m.topic_id
     where t.room_code=p_code and m.user_id=p_user
   ), counts as (
-    select u.id,u.username, count(l.id) as total,
+    select u.id,u.nickname, count(l.id) as total,
       count(l.id) filter(where l.created_at >= d.midnight) as today
     from room r join public.topic_members m on m.topic_id=r.id
       join public.users u on u.id=m.user_id cross join day_start d
       left join public.prayer_logs l on l.topic_id=r.id and l.user_id=m.user_id
     group by u.id
   ), latest as (
-    select l.id,u.username,l.note,l.created_at
+    select l.id,u.nickname,l.note,l.created_at
     from room r join public.prayer_logs l on l.topic_id=r.id join public.users u on u.id=l.user_id
     order by l.created_at desc,l.id limit 20
   )
   select to_jsonb(r) || jsonb_build_object(
     'total',(select sum(total) from counts),
-    'members',(select jsonb_agg(c order by total desc,today desc,username) from counts c),
+    'members',(select jsonb_agg(c order by total desc,today desc,nickname) from counts c),
     'logs',coalesce((select jsonb_agg(l order by created_at desc,id) from latest l),'[]'::jsonb),
     'resetMs',(select ceil(extract(epoch from (midnight+interval '24 hours'-now()))*1000) from day_start)
   ) from room r;
 $$;
 
-revoke execute on function public.signal_room(), public.identify(text), public.create_room(text,text,text,text,uuid),
+revoke execute on function public.signal_room(), public.create_room(text,text,text,text,uuid),
   public.light_candle(text,uuid,text), public.room_snapshot(text,uuid) from public,anon,authenticated;
-grant execute on function public.signal_room(), public.identify(text), public.create_room(text,text,text,text,uuid),
+grant execute on function public.signal_room(), public.create_room(text,text,text,text,uuid),
   public.light_candle(text,uuid,text), public.room_snapshot(text,uuid) to service_role;

@@ -38,14 +38,52 @@ test("Phòng riêng, Realtime, lượt trong ngày và giới hạn tần suất
       await admin.from("users").delete().in("id", ids).throwOnError();
     }
   });
-  const { token: a } = await api("login", "", { username: "  " + name + " " });
+  const username = "Test" + randomUUID().slice(0, 8);
+  const password = " Mật Khẩu " + randomUUID() + " ";
+  const credentials = { username, password, nickname: name };
+  for (const bad of ["Châu", "an h", "an_h", "test!", "an.h", "Khoa", " "]) {
+    await api("register", "", { ...credentials, username: bad }, 400);
+  }
+  await api("register", "", { ...credentials, nickname: "   " }, 400);
+  await api("register", "", { ...credentials, password: "1234567" }, 400);
+  await api("login", "", { username, password }, 401);
+  const account = await api("register", "", {
+    ...credentials,
+    username: "  " + username + " ",
+  });
+  const a = account.token;
   ids.push(a.split(".")[0]);
-  const { token: b } = await api("login", "", { username: guest });
+  assert.deepEqual(Object.keys(account).sort(), ["nickname", "token"]);
+  assert.equal(account.nickname, name);
+  const { token: b } = await api("register", "", {
+    username: username + "2",
+    password,
+    nickname: guest,
+  });
   ids.push(b.split(".")[0]);
-  assert.equal(
-    (await api("login", "", { username: name.toLowerCase() })).username,
-    name,
+  await api(
+    "register",
+    "",
+    { ...credentials, username: username.toUpperCase(), nickname: "Tên khác" },
+    409,
   );
+  await api("login", "", { username }, 400);
+  await api("login", "", { username, password: password.trim() }, 401);
+  const login = await api("login", "", {
+    username: username.toUpperCase(),
+    password,
+  });
+  assert.equal(login.nickname, name);
+  assert.equal(login.token.split(".")[0], ids[0]);
+  const { data: stored } = await admin
+    .from("users")
+    .select("password_hash")
+    .in("id", ids)
+    .throwOnError();
+  assert.equal(stored.length, 2);
+  assert.notEqual(stored[0].password_hash, stored[1].password_hash);
+  assert.ok(stored.every((row) => !row.password_hash.includes(password)));
+  assert.ok((await anon.from("users").select("*")).error);
   await api("list", a + "x", {}, 401);
   const { code } = await api("create", a, { title: "Kiểm thử", passcode });
   const rooms = await api("list", a);
@@ -77,8 +115,11 @@ test("Phòng riêng, Realtime, lượt trong ngày và giới hạn tần suất
   const updated = await api("room", a, { code });
   assert.equal(updated.members.length, 2);
   assert.equal(updated.logs[0].note, "Bình an");
-  assert.equal(updated.members[0].username, guest);
+  assert.equal(updated.members[0].nickname, guest);
   assert.equal(updated.members[0].today, 1);
+  assert.equal(updated.logs[0].nickname, guest);
+  assert.ok(!JSON.stringify(updated).includes(username.toLowerCase()));
+  assert.ok(!JSON.stringify(updated).includes('"username"'));
   assert.equal(updated.total, 1);
   const now = Date.parse(updated.logs[0].created_at);
   const offset = 7 * 3600000;

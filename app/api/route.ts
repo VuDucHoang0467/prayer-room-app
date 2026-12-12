@@ -13,7 +13,7 @@ const derive = promisify(scrypt);
 const secret = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const sign = (value: string) =>
   createHmac("sha256", secret)
-    .update("prayer:v1:" + value)
+    .update("prayer:v2:" + value)
     .digest("base64url");
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const code = () =>
@@ -45,7 +45,7 @@ function userId(request: Request) {
     !equal(sign(id + "." + expiry), signature) ||
     Number(expiry) <= Date.now()
   )
-    throw new Failure("Phiên đã hết hạn. Vui lòng nhập lại tên.", 401);
+    throw new Failure("Phiên đã hết hạn. Vui lòng đăng nhập lại.", 401);
   return id;
 }
 const attempts = new Map<string, number[]>();
@@ -56,6 +56,27 @@ function limit(key: string, max: number) {
     throw new Failure("Bạn thao tác quá nhanh. Hãy thử lại sau một phút.", 429);
   if (attempts.size >= 2000) attempts.clear();
   attempts.set(key, [...recent, now]);
+}
+
+function passwordDigest(password: string, salt: string) {
+  return new Promise<string>((resolve, reject) => {
+    scrypt(
+      password,
+      salt,
+      64,
+      { N: 65536, r: 8, p: 2, maxmem: 96 * 1024 * 1024 },
+      (error, result) =>
+        error ? reject(error) : resolve(result.toString("hex")),
+    );
+  });
+}
+
+function session(user: { id: string; nickname: string }) {
+  const value = user.id + "." + (Date.now() + 90 * 86400000);
+  return Response.json(
+    { nickname: user.nickname, token: value + "." + sign(value) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
@@ -75,24 +96,55 @@ export async function POST(request: Request) {
         (!optional && !value.trim())
       )
         throw new Failure("Vui lòng kiểm tra nội dung đã nhập.");
-      return name === "passcode" ? value : value.trim().normalize("NFC");
+      if (name === "password" || name === "passcode") return value;
+      if (name === "username") return value.trim();
+      return value.trim().normalize("NFC");
     }
     const action = field("action", 16);
     const ip = request.headers.get("x-real-ip") || "local";
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secret, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    if (action === "login") {
-      limit("login:" + ip, 40);
+    if (action === "login" || action === "register") {
+      const input = field("username", 40);
+      if (!/^[A-Za-z0-9]+$/.test(input))
+        throw new Failure("Tên đăng nhập chỉ gồm chữ cái không dấu và chữ số.");
+      const username = input.toLowerCase();
+      const password = field("password", 128);
+      limit("auth:" + ip, 40);
+      if (action === "register") {
+        const nickname = field("nickname", 40);
+        if (Array.from(password).length < 8)
+          throw new Failure("Mật khẩu cần ít nhất 8 ký tự.");
+        limit("register:" + ip, 12);
+        const salt = randomBytes(16).toString("hex");
+        const password_hash =
+          salt + ":" + (await passwordDigest(password, salt));
+        const { data, error } = await db
+          .from("users")
+          .insert({ username, nickname, password_hash })
+          .select("id,nickname")
+          .single();
+        if (error?.code === "23505")
+          throw new Failure(
+            "Tên đăng nhập đã được sử dụng. Hãy chọn tên khác.",
+            409,
+          );
+        if (error) throw error;
+        return session(data);
+      }
+      limit("login:" + ip + ":" + username, 8);
       const { data: user } = await db
-        .rpc("identify", { p_name: field("username", 40) })
-        .single<{ id: string; username: string }>()
+        .from("users")
+        .select("id,nickname,password_hash")
+        .eq("username", username)
+        .maybeSingle()
         .throwOnError();
-      const value = user.id + "." + (Date.now() + 90 * 86400000);
-      return Response.json({
-        username: user.username,
-        token: value + "." + sign(value),
-      });
+      const [salt, expected] = (user?.password_hash ?? "missing:").split(":");
+      const actual = await passwordDigest(password, salt);
+      if (!user || !equal(actual, expected))
+        throw new Failure("Tên đăng nhập hoặc mật khẩu chưa đúng.", 401);
+      return session(user);
     }
     const id = userId(request);
     if (action === "list") {

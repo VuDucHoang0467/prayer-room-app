@@ -24,10 +24,10 @@ type Snapshot = {
   description: string | null;
   resetMs: number;
   total: number;
-  members: { id: string; username: string; today: number; total: number }[];
+  members: { id: string; nickname: string; today: number; total: number }[];
   logs: {
     id: string;
-    username: string;
+    nickname: string;
     note: string | null;
     created_at: string;
   }[];
@@ -256,7 +256,7 @@ export default function Room({ code, token }: { code: string; token: string }) {
                   <tbody>
                     {room.members.map((m) => (
                       <tr key={m.id}>
-                        <td>{m.username}</td>
+                        <td>{m.nickname}</td>
                         <td>{m.today}</td>
                         <td>{m.total}</td>
                       </tr>
@@ -277,7 +277,7 @@ export default function Room({ code, token }: { code: string; token: string }) {
                       <li key={log.id}>
                         <Flame size={18} />
                         <div className="flex-1 min-w-0">
-                          <strong>{log.username}</strong> đã thắp nến
+                          <strong>{log.nickname}</strong> đã thắp nến
                           {log.note && <p className="mt-1">{log.note}</p>}
                         </div>
                         <time dateTime={log.created_at}>

@@ -1,5 +1,5 @@
-export type Session = { token: string; username: string };
-export const sessionKey = "hiep-nguyen:session";
+export type Session = { token: string; nickname: string };
+export const sessionKey = "hiep-nguyen:session:v2";
 export function remember(session: Session | null) {
   try {
     if (session) localStorage.setItem(sessionKey, JSON.stringify(session));
@@ -29,6 +29,7 @@ export async function api<T>(
     throw new Error("Không thể kết nối. Hãy kiểm tra mạng và thử lại.");
   }
   if (
+    token &&
     response.status === 401 &&
     JSON.parse(localStorage.getItem(sessionKey) ?? "null")?.token === token
   )

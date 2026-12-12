@@ -16,8 +16,7 @@ body {
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
-button,
-summary {
+button {
   cursor: pointer;
 }
 button,
@@ -94,7 +93,7 @@ strong {
     ),
     url("/candle.webp") center 48% / cover;
   position: relative;
-  height: clamp(220px, 38svh, 440px);
+  height: clamp(165px, 32svh, 320px);
 }
 .scene .brand {
   position: absolute;
@@ -211,7 +210,6 @@ textarea:focus {
 .outline,
 .small,
 .hint,
-summary,
 .stats,
 .actions,
 .invite,
@@ -263,27 +261,38 @@ summary,
   font-size: 13px;
   gap: 7px;
 }
-details {
-  margin: 30px auto 0;
-  border-top: 1px solid var(--line);
-  padding-top: 21px;
-  font-size: 13px;
-  color: var(--muted);
+.hint button {
+  color: var(--gold);
+  font-weight: 600;
+  padding: 8px 2px;
 }
-summary {
-  list-style: none;
-  gap: 7px;
+.hint button:hover {
+  text-decoration: underline;
 }
-summary::-webkit-details-marker {
-  display: none;
+.field-help {
+  text-align: left;
+  font-size: 12px;
+  margin-top: 6px;
 }
-summary:hover,
 .small:hover {
   color: var(--gold);
 }
-details p {
-  margin-top: 10px;
-  line-height: 1.7;
+@media (max-width: 759px) {
+  .registration .scene {
+    height: clamp(140px, 23svh, 240px);
+  }
+  .registration .intro {
+    margin: 8px auto 16px;
+  }
+  .registration .ornament {
+    display: none;
+  }
+  .entry .hint {
+    margin-top: 10px;
+  }
+  .entry input {
+    padding-block: 11px;
+  }
 }
 header,
 .container-main {
@@ -549,7 +558,7 @@ time {
     width: 41px;
   }
   .entry {
-    padding: 64px 8% 64px 2%;
+    padding: 36px 8% 36px 2%;
   }
   .entry h1 {
     font-size: clamp(34px, 3.55vw, 50px);
@@ -561,10 +570,7 @@ time {
     font-size: 16px;
     margin: 16px auto 36px;
   }
-  details {
-    margin-top: 43px;
-    padding-top: 24px;
-  }
+
   header {
     padding: 26px 0;
     margin-bottom: 27px;

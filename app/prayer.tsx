@@ -22,7 +22,7 @@ import {
   UserRound,
   UsersRound,
   X,
-  CircleHelp,
+  AtSign,
 } from "lucide-react";
 import Room from "./room-view";
 import { api, remember, sessionKey, Alert, type Session } from "./shared";
@@ -67,18 +67,33 @@ type Topic = {
 };
 type Mode = "create" | "join";
 function Welcome({ invite }: { invite?: string }) {
+  const [register, setRegister] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  async function login(event: FormEvent<HTMLFormElement>) {
+  const [show, setShow] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const username = String(
-      new FormData(event.currentTarget).get("username"),
-    ).trim();
-    if (!username) return setError("Vui lòng nhập tên của bạn.");
+    const data = new FormData(event.currentTarget);
+    const username = String(data.get("username")).trim();
+    const password = String(data.get("password"));
+    const nickname = String(data.get("nickname") ?? "").trim();
+    if (!/^[A-Za-z0-9]{1,40}$/.test(username))
+      return setError("Tên đăng nhập chỉ gồm chữ cái không dấu và chữ số.");
+    if (register && !nickname)
+      return setError("Hãy nhập tên hiển thị của bạn.");
+    if (!password.trim()) return setError("Vui lòng nhập mật khẩu.");
+    if (register && Array.from(password).length < 8)
+      return setError("Mật khẩu cần ít nhất 8 ký tự.");
     setBusy(true);
     setError("");
     try {
-      remember(await api<Session>("login", "", { username }));
+      remember(
+        await api<Session>(register ? "register" : "login", "", {
+          username,
+          password,
+          ...(register ? { nickname } : {}),
+        }),
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -86,59 +101,123 @@ function Welcome({ invite }: { invite?: string }) {
     }
   }
   return (
-    <main className="welcome">
+    <main className={"welcome" + (register ? " registration" : "")}>
       <div className="scene">
         <Brand />
       </div>
       <div className="entry">
-        <form onSubmit={login}>
+        <form onSubmit={submit} method="post" noValidate>
           <div className="ornament" aria-hidden="true">
             <span />✦<span />
           </div>
-          <h1>{invite ? "Lời mời cầu nguyện" : "Cùng cầu nguyện"}</h1>
+          <h1>
+            {register
+              ? "Tạo tài khoản"
+              : invite
+                ? "Lời mời cầu nguyện"
+                : "Cùng cầu nguyện"}
+          </h1>
           <p className="intro">
             {invite
-              ? "Nhập tên của bạn để tiếp tục vào phòng " + invite + "."
-              : "Một khoảng lặng để cùng nhau thắp nến và gửi gắm những lời nguyện."}
+              ? (register ? "Đăng ký" : "Đăng nhập") +
+                " để tham gia phòng " +
+                invite +
+                "."
+              : register
+                ? "Tên hiển thị là tên mọi người sẽ thấy khi bạn cùng cầu nguyện."
+                : "Một khoảng lặng để cùng nhau thắp nến và gửi gắm những lời nguyện."}
           </p>
-          <label>
-            Tên của bạn
-            <div className="with-icon">
-              <UserRound size={20} />
-              <input
-                autoComplete="username"
-                name="username"
-                maxLength={40}
-                placeholder="Nhập tên của bạn"
-                required
-              />
+          <div className="grid gap-4">
+            <div>
+              <label htmlFor="username">Tên đăng nhập</label>
+              <div className="with-icon">
+                <AtSign size={19} />
+                <input
+                  id="username"
+                  autoComplete="username"
+                  name="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={40}
+                  placeholder={
+                    register ? "Ví dụ, minhchau23" : "Nhập tên đăng nhập"
+                  }
+                  required
+                  aria-describedby={register ? "username-help" : undefined}
+                />
+              </div>
+              {register && (
+                <p className="field-help" id="username-help">
+                  Chỉ dùng chữ cái A–Z và số 0–9, viết liền không dấu.
+                </p>
+              )}
             </div>
-          </label>
+            {register && (
+              <div>
+                <label htmlFor="nickname">Tên hiển thị</label>
+                <div className="with-icon">
+                  <UserRound size={19} />
+                  <input
+                    id="nickname"
+                    name="nickname"
+                    autoComplete="nickname"
+                    maxLength={40}
+                    placeholder="Ví dụ, Minh Châu"
+                    required
+                  />
+                </div>
+              </div>
+            )}
+            <div>
+              <label htmlFor="password">Mật khẩu</label>
+              <div className="with-icon">
+                <LockKeyhole size={19} />
+                <input
+                  key={register ? "new" : "current"}
+                  id="password"
+                  type={show ? "text" : "password"}
+                  autoComplete={register ? "new-password" : "current-password"}
+                  name="password"
+                  maxLength={128}
+                  placeholder={register ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow(!show)}
+                  aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                >
+                  {show ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
+            </div>
+          </div>
           <Alert message={error} />
           <button className="gold w-full" disabled={busy}>
             {busy ? (
               <LoaderCircle className="animate-spin" />
             ) : (
               <>
-                Tiếp tục <ArrowRight size={20} />
+                {register ? "Tạo tài khoản" : "Đăng nhập"}{" "}
+                <ArrowRight size={20} />
               </>
             )}
           </button>
           <p className="hint">
-            <LockKeyhole size={15} />
-            Không cần email hay mật khẩu
+            {register ? "Đã có tài khoản?" : "Chưa có tài khoản?"}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setShow(false);
+                setError("");
+                setRegister(!register);
+              }}
+            >
+              {register ? "Đăng nhập" : "Đăng ký"}
+            </button>
           </p>
-          <details>
-            <summary>
-              <CircleHelp size={16} />
-              Tên của tôi được dùng thế nào?
-            </summary>
-            <p>
-              Tên mới sẽ tạo tài khoản. Nhập lại cùng tên để mở các phòng đã
-              tham gia. Ai biết tên này cũng có thể đăng nhập, nên hãy chọn một
-              tên riêng khó đoán.
-            </p>
-          </details>
         </form>
       </div>
     </main>
@@ -266,7 +345,7 @@ function TopicDialog({
     </dialog>
   );
 }
-function Dashboard({ token, invite, username }: Session & { invite?: string }) {
+function Dashboard({ token, invite, nickname }: Session & { invite?: string }) {
   const router = useRouter();
   const [topics, setTopics] = useState<Topic[]>();
   const [error, setError] = useState("");
@@ -297,7 +376,7 @@ function Dashboard({ token, invite, username }: Session & { invite?: string }) {
       <section className="banner">
         <div>
           <p className="eyebrow">Bình an đến bạn</p>
-          <h1>{username}</h1>
+          <h1>{nickname}</h1>
           <div className="actions">
             <button className="gold" onClick={() => setMode("create")}>
               <Plus size={19} />
