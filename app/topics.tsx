@@ -424,7 +424,7 @@ export function Dashboard({
           invite={invite}
           close={() => {
             setMode(null);
-            if (invite) router.replace("/");
+            if (invite) router.replace("/chu-de");
           }}
         />
       )}

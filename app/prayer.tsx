@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  BookOpen,
+  Flower2,
   ArrowLeftRight,
   ChevronDown,
   LayoutGrid,
@@ -20,6 +22,7 @@ import {
   UserRound,
   AtSign,
 } from "lucide-react";
+import { Brand } from "./brand";
 import Room from "./room-view";
 import { Dashboard } from "./topics";
 import { Sky, useLanternScene } from "./lantern";
@@ -81,9 +84,17 @@ function Account({
       {open && (
         <div className="popup profile">
           <strong>{nickname}</strong>
-          <Link href="/">
+          <Link href="/chu-de">
             <LayoutGrid size={17} />
             Chủ đề của tôi
+          </Link>
+          <Link href="/">
+            <BookOpen size={17} />
+            Câu chuyện
+          </Link>
+          <Link href="/#goc-binh-an">
+            <Flower2 size={17} />
+            Góc bình an
           </Link>
           <button onClick={change}>
             <ArrowLeftRight size={17} />
@@ -92,26 +103,6 @@ function Account({
         </div>
       )}
     </div>
-  );
-}
-function Brand() {
-  return (
-    <Link href="/" className="brand">
-      <svg viewBox="0 0 42 48" aria-hidden="true">
-        <path
-          d="M20 2C23 12 7 16 10 27Q12 33 19 34C12 27 23 22 22 15Q31 26 23 34Q36 31 31 18Q28 11 20 2"
-          fill="currentColor"
-        />
-        <path
-          d="M2 29q19 19 38 0M10 40q11 6 22 0"
-          stroke="currentColor"
-          strokeWidth="2"
-          fill="none"
-          strokeLinecap="round"
-        />
-      </svg>
-      Hiệp Nguyện
-    </Link>
   );
 }
 function Welcome({ invite }: { invite?: string }) {
@@ -296,11 +287,19 @@ export default function Prayer({
         <nav>
           <Brand />
           {session && room && (
-            <Link className="back-link" href="/">
+            <Link className="back-link" href="/chu-de">
               <LayoutGrid size={17} />
               Chủ đề của tôi
             </Link>
           )}
+          <Link className="story-link" href="/">
+            <BookOpen size={17} />
+            Câu chuyện
+          </Link>
+          <Link className="story-link garden-link" href="/#goc-binh-an">
+            <Flower2 size={17} />
+            Góc bình an
+          </Link>
           <div className="nav-tools">
             <SkyMode />
             <MusicControl />
@@ -310,7 +309,7 @@ export default function Prayer({
                 nickname={session.nickname}
                 change={() => {
                   remember(null);
-                  if (room) router.replace("/");
+                  if (room) router.replace("/chu-de");
                 }}
               />
             )}

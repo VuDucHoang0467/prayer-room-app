@@ -1,0 +1,403 @@
+@import "@fontsource-variable/playfair-display/index.css";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
+@import "@fontsource/dancing-script/600.css";
+
+.paper-home,
+.book,
+.collection {
+  --paper: #f9f0de;
+  --ink: #471f1b;
+  --rust: #af3822;
+  --cream: #fff5de;
+  --accent: var(--rust);
+  --words: var(--ink);
+  --sub: #755245;
+  --action: #9f2e1d;
+  --label: var(--cream);
+  --rule: color-mix(in srgb, currentColor 25%, transparent);
+  --display: "Playfair Display Variable", "Lora", Georgia, serif;
+  --gutter: clamp(24px, 6.2vw, 168px);
+  background: var(--paper);
+  color: var(--words);
+  color-scheme: light;
+}
+.book *:focus-visible,
+.collection *:focus-visible {
+  outline-color: currentColor;
+}
+.book-inner {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 1856px;
+  margin-inline: auto;
+}
+.book-header,
+.book-header nav,
+.ink-action,
+.room-door,
+.back-story {
+  display: flex;
+  align-items: center;
+}
+.book-header {
+  z-index: 6;
+  position: relative;
+  height: clamp(80px, 11.5svh, 132px);
+  gap: clamp(15px, 2vw, 38px);
+}
+.book-header .brand {
+  color: var(--words);
+  gap: 8px;
+  font-size: clamp(21px, 1.62vw, 32px);
+  letter-spacing: -0.05em;
+}
+.book-header .brand svg {
+  color: var(--accent);
+  filter: none;
+  width: 1.33em;
+}
+.book-header nav {
+  gap: clamp(21px, 2.4vw, 52px);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+.book-header nav > * {
+  position: relative;
+  padding: 10px 0;
+}
+.book-header nav > *:after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  height: 1.3px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: currentColor;
+  transition: transform 0.32s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.book-header nav > .nav-story:after,
+.book-header nav > *:hover:after {
+  transform: scaleX(1);
+}
+.book-header .music {
+  margin-left: auto;
+}
+.book-header .player {
+  background: transparent;
+  border: 0;
+  color: var(--words);
+  padding: 0;
+  backdrop-filter: none;
+}
+.book-header .player button {
+  font-size: 14px;
+  min-width: 36px;
+  font-weight: 500;
+}
+.book-header .player :is(button, svg, span) {
+  color: inherit;
+}
+.book-header .player button:hover,
+.book-header nav > *:hover {
+  color: var(--accent);
+}
+.book-header .player .equalizer i {
+  background: var(--accent);
+}
+.book-header .sound-list {
+  color: #fff5e3;
+  color-scheme: dark;
+  --muted: #e4c6ba;
+}
+.book-header .room-door,
+.ink-action {
+  padding: 0 24px;
+  gap: 11px;
+  justify-content: center;
+  font-weight: 500;
+  border-radius: 40px;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1.25;
+  font-size: 15px;
+  min-height: 54px;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.28s,
+    transform 0.32s cubic-bezier(0.32, 1, 0.29, 1),
+    box-shadow 0.3s,
+    color 0.26s;
+}
+.book-header .room-door {
+  min-height: 45px;
+  padding: 0 20px;
+  border-color: currentColor;
+  font-size: 14px;
+}
+.ink-action {
+  color: var(--label);
+  background: var(--action);
+  width: fit-content;
+  box-shadow: 0 8px 25px #4818010e;
+}
+.room-door svg,
+.ink-action svg,
+.print-link svg {
+  transition: transform 0.33s cubic-bezier(0.3, 0.8, 0.22, 1);
+}
+.ink-action:hover,
+.room-door:hover {
+  transform: translateY(-2px);
+}
+.ink-action:hover {
+  box-shadow: 0 10px 29px #5d210025;
+  filter: brightness(1.06);
+}
+.room-door:hover {
+  background: var(--action);
+  color: var(--label);
+  border-color: var(--action);
+}
+.room-door:hover svg,
+.ink-action:hover svg {
+  transform: translate(2px, -2px);
+}
+.ink-action:active,
+.room-door:active {
+  transform: translateY(1px) scale(0.98);
+}
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url(/paper/fibre.webp);
+  mix-blend-mode: multiply;
+  opacity: 0.19;
+}
+.book .motion-switch {
+  position: relative;
+  inset: auto;
+  padding: 0;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 13px;
+}
+.book .motion-switch span {
+  background: color-mix(in srgb, currentColor 27%, transparent);
+}
+.book .motion-switch[aria-checked="true"] span {
+  background: var(--accent);
+}
+.book .motion-switch span:after,
+.book .motion-switch[aria-checked="true"] span:after {
+  background: var(--label);
+}
+.book .motion-switch svg {
+  color: inherit;
+}
+.collection {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: clamp(44px, 7svh, 92px);
+  background: linear-gradient(#faf1e4ed, #fff6e7eb), url(/paper/fibre.webp);
+}
+.collection:focus {
+  outline: 0;
+}
+.collection-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: clamp(24px, 4.2vh, 55px);
+}
+.collection h2 {
+  display: block;
+  font: 500 clamp(44px, 5.5vw, 105px)/1.15 var(--display);
+  letter-spacing: -0.062em;
+}
+.collection h2 em {
+  color: var(--accent);
+  font-weight: 450;
+}
+.prints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.25vw, 48px);
+}
+.print-link {
+  display: block;
+}
+.print {
+  position: relative;
+  height: clamp(280px, 49svh, 47vw);
+  overflow: hidden;
+  background: #e2c6a0;
+  border-radius: 3px;
+}
+.print > div {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.16, 1);
+}
+.print-link:first-child .print > div {
+  background-position: center 64%;
+}
+.print-link:hover .print > div {
+  transform: scale(1.04);
+}
+.print-link h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font: 540 clamp(23px, 2.11vw, 43px)/1.3 var(--display);
+  letter-spacing: -0.035em;
+  margin: 18px 0 6px;
+}
+.print-link:hover h3 svg {
+  transform: translateX(5px);
+}
+.print-link p {
+  font-size: clamp(14px, 1.02vw, 18px);
+  color: var(--sub);
+}
+.back-story {
+  margin: 38px auto 0;
+  gap: 9px;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--accent);
+}
+@media (max-width: 1099px) {
+  .book-header nav {
+    position: static;
+    transform: none;
+    margin-left: 2vw;
+  }
+  .book-header .player button + button span:first-child {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  .book-header .brand {
+    font-size: 20px;
+  }
+  .book-header {
+    height: 76px;
+    gap: 10px;
+  }
+  .book-header nav {
+    gap: 14px;
+    font-size: 13px;
+    margin-left: 10px;
+  }
+  .book {
+    --gutter: 4.7vw;
+  }
+  .book-header .room-door {
+    font-size: 13px;
+    padding-inline: 15px;
+  }
+  .ink-action {
+    min-height: 49px;
+    font-size: 14px;
+    padding-inline: 21px;
+  }
+}
+@media (max-width: 759px) {
+  .book-header nav {
+    display: none;
+  }
+  .book-header .room-door {
+    padding-inline: 14px;
+    font-size: 12px;
+    gap: 5px;
+    min-height: 40px;
+  }
+  .book-header .player button {
+    min-width: 36px;
+    gap: 2px;
+    padding: 0 3px;
+  }
+  .book-header .player button:first-child {
+    padding: 0;
+  }
+  .book-header .brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .book-header .sound-list {
+    right: -103px;
+  }
+  .book-header {
+    height: 68px;
+    gap: 10px;
+  }
+  .book,
+  .collection {
+    --gutter: 5.3vw;
+  }
+  .collection-title {
+    display: block;
+  }
+  .collection h2 {
+    font-size: clamp(42px, 11.7vw, 70px);
+    margin-bottom: 20px;
+  }
+  .prints {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+  .print {
+    height: clamp(260px, 75vw, 420px);
+  }
+  .print-link h3 {
+    font-size: 26px;
+    margin-top: 12px;
+  }
+  .print-link p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 395px) {
+  .book-header .brand {
+    font-size: 17px;
+  }
+  .book-header .room-door {
+    padding-inline: 10px;
+  }
+  .book-header {
+    gap: 6px;
+  }
+}
+@media (max-width: 355px) {
+  .book-header .brand {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .book-header .brand svg {
+    width: 18px;
+  }
+  .book-header .room-door svg,
+  .book-header .player button + button svg:last-child {
+    display: none;
+  }
+  .book-header .room-door {
+    font-size: 11px;
+  }
+  .book-header .player button {
+    min-width: 33px;
+  }
+}

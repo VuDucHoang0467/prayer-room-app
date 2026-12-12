@@ -79,7 +79,7 @@ async function fixture(
       };
     });
   }
-  await page.goto(origin);
+  await page.goto(origin + "/chu-de");
   await page.waitForSelector(".entry");
   async function signIn() {
     await page.fill("#username", "minhchau");
@@ -108,7 +108,7 @@ test("Xem thử, xoay đèn, đổi cảnh và gửi một lượt bằng bàn p
   await signIn();
   await page.waitForSelector(stage);
   await drag(page);
-  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(new URL(page.url()).pathname, "/chu-de");
   await page.locator(".sky-mode").click();
   await page.locator(".lamp-hit").click();
   await page.waitForSelector(".pray-btn");

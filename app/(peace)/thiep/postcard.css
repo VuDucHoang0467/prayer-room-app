@@ -1,0 +1,228 @@
+.book.shell.peace-page[data-spot="thiep"] {
+  --paper: #fbf0df;
+}
+.card-desk {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.95fr 1.32fr;
+  column-gap: clamp(48px, 6vw, 126px);
+  width: min(100%, 1470px);
+  margin: auto;
+}
+.card-desk header {
+  align-self: end;
+}
+.card-desk h1 {
+  font-size: clamp(45px, 4.69vw, 89px);
+  white-space: nowrap;
+}
+.card-desk header p {
+  font-size: clamp(14px, 1.16vw, 18px);
+  text-wrap: pretty;
+}
+.card-view {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.card-print {
+  width: 100%;
+  display: block;
+  position: relative;
+  transform: rotate(1.6deg);
+  box-shadow:
+    1px 3px 5px #47261027,
+    4px 17px 23px #4f270f1c,
+    6px 46px 51px -9px #5e33172b;
+  background: #fff4d9;
+  transition: transform 0.55s cubic-bezier(0.26, 0.79, 0.18, 1);
+}
+.card-print:hover {
+  transform: rotate(0) translateY(-3px);
+}
+.card-print:disabled {
+  opacity: 1;
+  background: linear-gradient(90deg, #bd3424 34.5%, #fff5de 34.5%);
+}
+.card-print span {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border-radius: 50%;
+  padding: 12px;
+  color: white;
+  background: #391407a3;
+}
+.card-print canvas,
+.full-post canvas {
+  width: 100%;
+  height: auto;
+}
+.design-options {
+  margin-top: clamp(32px, 6.6svh, 91px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.9vw, 39px);
+}
+.design-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  font-size: 14px;
+  min-height: 48px;
+}
+.design-options button[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.design-options i {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  flex: none;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+.design-options button:hover i {
+  transform: translateY(-3px);
+}
+.design-options button[aria-pressed="true"] i {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+  box-shadow: inset 0 0 0 40px #55261650;
+}
+.paper-fields {
+  display: grid;
+  align-self: start;
+  gap: 17px;
+  padding-top: clamp(22px, 3.25svh, 45px);
+}
+.paper-fields textarea {
+  margin-bottom: -8px;
+}
+.paper-fields .swap-wish {
+  font-size: 12px;
+  line-height: 1;
+  margin-left: auto;
+  color: var(--accent);
+  margin-bottom: -18px;
+}
+.paper-fields .flex-tools {
+  margin-top: 9px;
+  gap: 24px;
+}
+.paper-fields [role="status"] {
+  font-size: 13px;
+  min-height: 22px;
+}
+.full-post {
+  padding: 45px 0 0;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  background: none;
+  overflow: visible;
+}
+.full-post::backdrop {
+  background: #160c0ce0;
+  backdrop-filter: blur(14px);
+}
+.full-post button {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  color: white;
+}
+.full-post canvas {
+  max-height: 81svh;
+  object-fit: contain;
+  width: min(96vw, 115svh);
+}
+body:has(.full-post[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1120px) {
+  .card-desk {
+    grid-template-columns: 0.94fr 1.16fr;
+    column-gap: 40px;
+  }
+  .card-desk h1 {
+    font-size: 4.81vw;
+  }
+  .design-options button {
+    font-size: 13px;
+  }
+  .design-options i {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 915px) {
+  .card-desk {
+    width: min(100%, 580px);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .card-desk header,
+  .card-view,
+  .paper-fields {
+    width: 100%;
+  }
+  .card-desk h1 {
+    font-size: clamp(33px, 9vw, 57px);
+    margin-bottom: 10px;
+  }
+  .design-options {
+    margin-top: 20px;
+    gap: clamp(14px, 5vw, 36px);
+  }
+  .design-options button {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .design-options i {
+    width: 32px;
+    height: 32px;
+  }
+  .paper-fields {
+    padding: 0;
+  }
+  .card-print {
+    transform: none;
+  }
+  .card-print span {
+    padding: 8px;
+    left: 6px;
+    top: 6px;
+  }
+  .paper-fields .flex-tools {
+    gap: 19px;
+  }
+}
+@media (max-width: 405px) {
+  .design-options {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .design-options button {
+    font-size: 12px;
+  }
+  .design-options i {
+    width: 29px;
+    height: 29px;
+  }
+  .card-desk h1 {
+    font-size: 9vw;
+  }
+}

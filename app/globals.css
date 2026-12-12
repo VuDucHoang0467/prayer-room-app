@@ -1424,3 +1424,46 @@ dialog::backdrop {
   animation: none !important;
   transition: none !important;
 }
+
+.story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #ffead6;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.story-link:hover {
+  color: var(--gold);
+}
+.appbar :is(.player button, .back-link) {
+  white-space: nowrap;
+}
+@media (min-width: 1041px) and (max-width: 1510px) {
+  .appbar nav {
+    gap: 20px;
+  }
+  .appbar .profile-name {
+    max-width: 132px;
+  }
+  .appbar .back-link {
+    padding-left: 20px;
+  }
+}
+@media (max-width: 1399px) {
+  .appbar:has(.back-link) .garden-link {
+    display: none;
+  }
+}
+@media (max-width: 1220px) {
+  .appbar:has(.back-link) .story-link,
+  .appbar .garden-link {
+    display: none;
+  }
+}
+@media (max-width: 1040px) {
+  .story-link {
+    display: none;
+  }
+}

@@ -10,11 +10,19 @@
 4. Chạy `npm run dev`. Để kiểm thử tự động, khởi chạy bằng `npm run dev -- -p 3135` rồi chạy `npm test` ở cửa sổ khác. Bài thử tạo và dọn dữ liệu riêng trên Supabase. Có thể đặt `TEST_ORIGIN` khi kiểm tra bản triển khai dùng cùng cơ sở dữ liệu.
 5. Chạy `npm run lint` và `npm run build`. Với Vercel, đặt cả ba biến cho Production và Preview trước khi triển khai.
 
+## Một lời chưa gửi và Góc bình an
+
+- Trang chủ `/` kể bốn chương bằng GSAP ScrollTrigger và Three.js. Cuộn hai chiều, nhấn nút phát hoặc dùng phím trái, phải. Chế độ giảm chuyển động chuyển thẳng đến từng chương. Trình duyệt thiếu WebGL 2 dùng ảnh đã kết xuất của bốn tư thế giấy.
+- Nút **Vào phòng** mở `/chu-de` để đăng nhập và quản lý nhóm. Các liên kết `/room/...` và `/join/...` đi thẳng như trước.
+- `/#goc-binh-an` tập hợp ba phần dùng được khi chưa đăng nhập. `/tinh-lang` có đồng hồ 1, 3 hoặc 5 phút. `/vuon-biet-on` lưu ghi chú trong localStorage của trình duyệt, tách theo khách và từng tài khoản. Việc xóa dữ liệu trang web sẽ làm mất ghi chú. Đây là dữ liệu cục bộ, không được mã hóa. `/thiep` kết xuất ảnh PNG 1800 × 1260 ngay trên máy.
+- Khởi động ứng dụng ở cổng 3135 và chạy `npm run test:story` trên máy có Chrome để kiểm tra câu chuyện, điều hướng, cài đặt chuyển động, đồng hồ, vườn và ảnh tải về.
+- Xem [đề xuất mở rộng Hiệp Nguyện](docs/mo-rong-hiep-nguyen.md).
+
 ## Đèn lồng tương tác
 
-- Kéo ngang đèn hoặc dùng phím mũi tên trái, phải khi đèn được chọn để xoay. Ở trang đăng nhập, bấm đèn để xem thử hiệu ứng. Ở trang chủ, bấm đèn để vào phòng. Trong phòng, bấm đèn hoặc nhấn Enter trên đèn để thắp nến.
+- Kéo ngang đèn hoặc dùng phím mũi tên trái, phải khi đèn được chọn để xoay. Ở trang đăng nhập, bấm đèn để xem thử hiệu ứng. Ở trang chủ đề, bấm đèn để vào phòng. Trong phòng, bấm đèn hoặc nhấn Enter trên đèn để thắp nến.
 - Nút mặt trăng chuyển giữa hoàng hôn và đêm sao. Chế độ tĩnh tâm thêm dải sáng, ẩn các bảng hoạt động và hỗ trợ phím Esc. Bản **Bình an** được phát mặc định bằng Web Audio. Nếu trình duyệt yêu cầu tương tác, nhạc bắt đầu sau lần chạm, bấm hoặc nhấn Enter hay phím cách đầu tiên trên trang. Lựa chọn bài, âm lượng và trạng thái tạm dừng được giữ trên trình duyệt. Dải sáng và mặt nước phản ứng với tín hiệu này. Nhạc Mưa đêm có hiệu ứng mưa.
-- Three.js được tải riêng trong trình duyệt. Cảnh dùng một WebGL 2 context cho các trang, ngừng vẽ khi ra khỏi tầm nhìn, giảm độ phân giải nếu máy chậm. Trình duyệt thiếu WebGL 2 dùng hình kết xuất tĩnh và hiệu ứng GSAP nhẹ hơn. Công tắc **Hiệu ứng** mặc định theo cài đặt giảm chuyển động của thiết bị. Bật công tắc để xem chuyển động riêng trên Hiệp Nguyện. Trình duyệt ghi nhớ lựa chọn cho trang. Gạt về trạng thái trùng thiết bị để theo thiết bị trở lại. Khi tắt hiệu ứng, cảnh chỉ vẽ lại khi có tương tác hoặc nội dung đổi.
+- Three.js được tải riêng trong trình duyệt. Cảnh đèn lồng dùng lại một WebGL 2 context giữa các trang chủ đề và phòng, ngừng vẽ khi ra khỏi tầm nhìn, giảm độ phân giải nếu máy chậm. Trình duyệt thiếu WebGL 2 dùng hình kết xuất tĩnh và hiệu ứng GSAP nhẹ hơn. Công tắc **Hiệu ứng** mặc định theo cài đặt giảm chuyển động của thiết bị. Bật công tắc để xem chuyển động riêng trên Hiệp Nguyện. Trình duyệt ghi nhớ lựa chọn cho trang. Gạt về trạng thái trùng thiết bị để theo thiết bị trở lại. Khi tắt hiệu ứng, cảnh chỉ vẽ lại khi có tương tác hoặc nội dung đổi.
 - Để kiểm tra cơ chế kéo, chạm, bàn phím và chế độ dự phòng, khởi chạy ứng dụng ở cổng 3135 rồi chạy `npm run test:sky` trên máy đã cài Chrome. Bài thử dùng dữ liệu mô phỏng. `npm test` vẫn kiểm tra Supabase thật với dữ liệu tạm riêng.
 
 ## Quyền truy cập

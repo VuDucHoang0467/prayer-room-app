@@ -540,7 +540,7 @@ export default function Room({ code, token }: { code: string; token: string }) {
   return (
     <main className={"container-main room-page" + (focus ? " focused" : "")}>
       <div className="mobile-back">
-        <Link className="small" href="/">
+        <Link className="small" href="/chu-de">
           <ArrowLeft size={16} />
           Chủ đề của tôi
         </Link>
