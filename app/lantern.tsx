@@ -2,6 +2,7 @@
 import { memo, useEffect, useRef } from "react";
 import { MoveHorizontal } from "lucide-react";
 import { useMusic } from "./music";
+import { useMotion } from "./sky/motion";
 import { useNight } from "./sky/mode";
 import type { SkyHandle, SkyView } from "./sky/world";
 import Link from "next/link";
@@ -13,39 +14,36 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function useLanternScene(ready = true) {
   const scope = useRef<HTMLElement>(null);
+  const motion = useMotion();
   useGSAP(
     () => {
-      if (!ready) return;
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const el = scope.current!;
-        const ease = "power3.out";
-        const items = el.querySelectorAll(
-          ".entry form > *, .hero-content.scene-enter > *, .room-foot, .feature.scene-enter",
-        );
-        gsap.from(items, {
-          y: 30,
+      if (!ready || !motion) return;
+      const el = scope.current!;
+      const ease = "power3.out";
+      const items = el.querySelectorAll(
+        ".entry form > *, .hero-content.scene-enter > *, .room-foot, .feature.scene-enter",
+      );
+      gsap.from(items, {
+        y: 30,
+        opacity: 0,
+        duration: 0.84,
+        stagger: 0.074,
+        ease,
+        clearProps: "opacity,transform",
+      });
+      const community = el.parentElement?.querySelector(".community");
+      if (community) {
+        gsap.from(community, {
+          y: 56,
           opacity: 0,
-          duration: 0.84,
-          stagger: 0.074,
+          duration: 0.9,
           ease,
           clearProps: "opacity,transform",
+          scrollTrigger: { trigger: community, start: "top 98%", once: true },
         });
-        const community = el.parentElement?.querySelector(".community");
-        if (community) {
-          gsap.from(community, {
-            y: 56,
-            opacity: 0,
-            duration: 0.9,
-            ease,
-            clearProps: "opacity,transform",
-            scrollTrigger: { trigger: community, start: "top 98%", once: true },
-          });
-        }
-      });
-      return () => media.revert();
+      }
     },
-    { scope, dependencies: [ready], revertOnUpdate: true },
+    { scope, dependencies: [ready, motion], revertOnUpdate: true },
   );
   return scope;
 }
@@ -53,16 +51,14 @@ export function useLanternScene(ready = true) {
 export function useRitual(total: number | undefined, focus: boolean) {
   const scope = useLanternScene(total !== undefined);
   const last = useRef(total);
+  const motion = useMotion();
   useGSAP(
     () => {
       const previous = last.current;
       last.current = total;
       if (total === undefined || previous === undefined || total <= previous)
         return;
-      if (
-        matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        scope.current?.querySelector(".night-sky[data-ready]")
-      )
+      if (!motion || scope.current?.querySelector(".night-sky[data-ready]"))
         return;
       gsap
         .timeline({ defaults: { ease: "power2.out" } })
@@ -100,18 +96,21 @@ export function useRitual(total: number | undefined, focus: boolean) {
           2,
         );
     },
-    { scope, dependencies: [total], revertOnUpdate: true },
+    { scope, dependencies: [total, motion], revertOnUpdate: true },
   );
   useGSAP(
     () => {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!motion) {
+        gsap.set(".lamp-zoom", { scale: focus ? 1.19 : 1 });
+        return;
+      }
       gsap.to(".lamp-zoom", {
         scale: focus ? 1.19 : 1,
         duration: 0.85,
         ease: "power3.inOut",
       });
     },
-    { scope, dependencies: [focus] },
+    { scope, dependencies: [focus, motion], revertOnUpdate: true },
   );
   return scope;
 }
@@ -130,10 +129,12 @@ export const Sky = memo(function Sky(props: SkyAction) {
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<SkyHandle | undefined>(undefined);
   const night = useNight();
+  const motion = useMotion();
   const { playing, track, volume, meter } = useMusic();
   const sound = playing && volume > 0 ? track : -1;
   const view = useRef<SkyView>({
     kind: "decoration",
+    motion,
     focus: false,
     night,
     sound,
@@ -142,6 +143,7 @@ export const Sky = memo(function Sky(props: SkyAction) {
   useEffect(() => {
     view.current = {
       kind: props.action ?? "decoration",
+      motion,
       sound,
       meter,
       night,
@@ -150,7 +152,7 @@ export const Sky = memo(function Sky(props: SkyAction) {
       total: "total" in props ? props.total : undefined,
     };
     controller.current?.update(view.current);
-  }, [props, night, sound, meter]);
+  }, [props, night, motion, sound, meter]);
   useEffect(() => {
     const signal = new AbortController();
     const element = host.current!;

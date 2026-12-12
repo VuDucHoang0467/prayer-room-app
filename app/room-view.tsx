@@ -30,6 +30,7 @@ import {
 import { api, Alert, rememberRoom } from "./shared";
 import { Avatar } from "./avatar";
 import { useMusic } from "./music";
+import { motionEnabled } from "./sky/motion";
 import { Sky, useRitual } from "./lantern";
 import { Invite } from "./invite";
 
@@ -267,9 +268,7 @@ function PrayerHero({
           onClick={(e) => {
             e.preventDefault();
             document.getElementById("community")?.scrollIntoView({
-              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "instant"
-                : "smooth",
+              behavior: motionEnabled() ? "smooth" : "instant",
             });
           }}
         >

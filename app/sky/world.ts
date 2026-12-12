@@ -22,6 +22,7 @@ export type SkyView = {
   code?: string;
   total?: number;
   focus: boolean;
+  motion: boolean;
   night: boolean;
   meter: () => number;
   sound: number;
@@ -138,7 +139,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
   const { uniforms: sparks } = lights;
   const orbital = host.querySelector<HTMLElement>(".orbital")!;
   const surface = host.querySelector<HTMLElement>(".sky-surface")!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
   const pointer = new Vector2();
   const projection = new Vector3();
   const pose = {
@@ -233,13 +234,13 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
   }
   function draw(dt: number) {
     if (!drawable()) return;
-    const motion = reduced.matches ? 0 : 1;
+    const motion = !view.motion ? 0 : 1;
     light.seconds.value += dt;
     const travel = scroll.progress * motion;
     sparks.travel.value = pose.arrival + travel * 0.76;
     if (water.tapAge.value < 2) water.tapAge.value += dt;
     const t = light.seconds.value;
-    const level = view.sound === -1 || reduced.matches ? 0 : view.meter();
+    const level = view.sound === -1 || !view.motion ? 0 : view.meter();
     light.score.value +=
       (level - light.score.value) *
       (1 - Math.exp(-dt * (level > light.score.value ? 13 : 4)));
@@ -314,7 +315,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
     }
   }
   function playback() {
-    const next = drawable() && !reduced.matches;
+    const next = drawable() && view.motion;
     if (next !== running) {
       running = next;
       if (running) {
@@ -338,7 +339,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
     entrance?.kill();
     stopRitual();
     pose.spin = 0;
-    if (reduced.matches) return;
+    if (!view.motion) return;
     entrance = gsap
       .timeline({ defaults: { ease: "power3.out" } })
       .fromTo(
@@ -367,7 +368,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
       );
   }
   function releaseLamp() {
-    if (reduced.matches) return;
+    if (!view.motion) return;
     if (ritual?.isActive() && ritual.time() < 2.88) return;
     entrance?.kill();
     stopRitual();
@@ -426,7 +427,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
   function changeSky(night: boolean, animate: boolean) {
     skyTransition?.kill();
     water.star.value = -1;
-    if (!animate || reduced.matches) {
+    if (!animate || !view.motion) {
       light.night.value = Number(night);
       return;
     }
@@ -446,11 +447,21 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
   }
   function update(next: SkyView) {
     if (!connected) return;
+    if (next.motion !== view.motion) {
+      view = next;
+      reset();
+      if (view.motion) {
+        // Give immediate feedback without creating a prayer.
+        arrive(false);
+        changeSky(next.night, true);
+      }
+      return;
+    }
     const switched = view.kind !== next.kind || view.code !== next.code;
     if (switched && next.code) arrive(false);
     if (next.focus !== view.focus) {
       const zoom = next.focus ? 1.19 : 1;
-      if (reduced.matches) pose.zoom = zoom;
+      if (!view.motion) pose.zoom = zoom;
       else
         gsap.to(pose, {
           zoom,
@@ -469,7 +480,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
       releaseLamp();
     sparks.count.value = Math.min(next.total ?? 16, 28);
     view = next;
-    if (reduced.matches) draw(0);
+    if (!view.motion) draw(0);
   }
   function settle(velocity: number) {
     const target =
@@ -477,7 +488,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
         (pose.spin + clamp(velocity * 0.12, -quarterTurn, quarterTurn)) /
           quarterTurn,
       ) * quarterTurn;
-    if (reduced.matches) {
+    if (!view.motion) {
       pose.spin = target;
       pose.tilt = 0;
       draw(0);
@@ -493,18 +504,18 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
   }
   const unbind = gestures(host, orbital, {
     ripple(x, y) {
-      if (!reduced.matches && y < water.horizon.value) {
+      if (view.motion && y < water.horizon.value) {
         water.tap.value.set(x, y);
         water.tapAge.value = 0;
       }
     },
     look(x, y) {
-      if (!reduced.matches) pointer.set(clamp(x, -1, 1), clamp(y, -1, 1));
+      if (view.motion) pointer.set(clamp(x, -1, 1), clamp(y, -1, 1));
     },
     drag(angle, velocity) {
       gsap.killTweensOf(pose, "spin,tilt");
       pose.spin += angle;
-      if (reduced.matches) draw(0);
+      if (!view.motion) draw(0);
       else pose.tilt = clamp(-velocity * 0.012, -0.18, 0.18);
     },
     settle,
@@ -512,11 +523,11 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
       settle((dir * quarterTurn) / 0.12);
     },
     preview() {
-      if (reduced.matches) settle(quarterTurn / 0.12);
+      if (!view.motion) settle(quarterTurn / 0.12);
       else if (view.kind === "decoration") releaseLamp();
     },
     hover(inside) {
-      if (!reduced.matches)
+      if (view.motion)
         gsap.to(pose, {
           hover: Number(inside),
           duration: 0.56,
@@ -534,7 +545,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
     water.look.value.set(0, 0);
     pose.zoom = view.focus ? 1.19 : 1;
     pose.hover = pose.tilt = sway = speed = light.score.value = 0;
-    water.rain.value = reduced.matches ? 0 : Number(view.sound === 2);
+    water.rain.value = !view.motion ? 0 : Number(view.sound === 2);
     sparks.count.value = Math.min(view.total ?? 16, 28);
     changeSky(view.night, false);
     playback();
@@ -563,7 +574,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
   });
   intersection.observe(host);
   document.addEventListener("visibilitychange", playback);
-  reduced.addEventListener("change", reset);
+
   canvas.addEventListener("webglcontextlost", contextLost);
   canvas.addEventListener("webglcontextrestored", restored);
   reset();
@@ -582,7 +593,7 @@ function attach(stage: Stage, host: HTMLElement, initial: SkyView): SkyHandle {
       intersection.disconnect();
       unbind();
       document.removeEventListener("visibilitychange", playback);
-      reduced.removeEventListener("change", reset);
+
       canvas.removeEventListener("webglcontextlost", contextLost);
       canvas.removeEventListener("webglcontextrestored", restored);
       entrance?.kill();

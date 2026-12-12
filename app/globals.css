@@ -1417,11 +1417,10 @@ dialog::backdrop {
     right: -44px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *:before,
-  *:after {
-    animation: none !important;
-    transition: none !important;
-  }
+.shell[data-motion="reduced"],
+.shell[data-motion="reduced"] *,
+.shell[data-motion="reduced"] *::before,
+.shell[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
 }

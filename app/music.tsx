@@ -218,81 +218,164 @@ type Sound = {
 };
 const MusicContext = createContext<Sound | null>(null);
 export const useMusic = () => useContext(MusicContext)!;
-export function MusicProvider({ children }: { children: ReactNode }) {
-  const player = useRef<ReturnType<typeof instrument> | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [track, setTrack] = useState(0);
-  const [volume, setVolume] = useState(45);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const readPreferences = requestAnimationFrame(() => {
-      try {
-        const prefs = JSON.parse(
-          localStorage.getItem("hiep-nguyen:music") || "null",
-        );
-        if (
-          prefs &&
-          Number.isInteger(prefs.track) &&
-          pieces[prefs.track] &&
-          Number.isFinite(prefs.volume)
-        ) {
-          setTrack(prefs.track);
-          setVolume(Math.max(0, Math.min(100, prefs.volume)));
-        }
-      } catch {}
-    });
-    return () => {
-      cancelAnimationFrame(readPreferences);
-      player.current?.dispose();
-      player.current = null;
-    };
-  }, []);
-  function save(track: number, volume: number) {
+const musicKey = "hiep-nguyen:music";
+type Playback = Pick<Sound, "playing" | "track" | "volume" | "error">;
+const defaults: Playback = { playing: false, track: 0, volume: 45, error: "" };
+
+function createPlayer(report: (next: Playback) => void) {
+  let { track, volume } = defaults;
+  let wanted = true;
+  let playing = false;
+  let context: AudioContext | null = null;
+  let score: ReturnType<typeof instrument> | null = null;
+  let disposed = false;
+  try {
+    const prefs = JSON.parse(localStorage.getItem(musicKey) || "null");
+    if (Number.isInteger(prefs?.track) && pieces[prefs.track])
+      track = prefs.track;
+    if (Number.isFinite(prefs?.volume))
+      volume = Math.max(0, Math.min(100, prefs.volume));
+    wanted = prefs?.autoplay !== false;
+  } catch {}
+  function save() {
     try {
       localStorage.setItem(
-        "hiep-nguyen:music",
-        JSON.stringify({ track, volume }),
+        musicKey,
+        JSON.stringify({ track, volume, autoplay: wanted }),
       );
     } catch {}
   }
-  function adjust(value: number) {
-    setVolume(value);
-    player.current?.setVolume(value / 100);
-    save(track, value);
+  function publish(error = "") {
+    if (!disposed) report({ track, volume, playing, error });
   }
-  async function play(choice: number) {
-    setError("");
-    try {
-      if (choice !== track) {
-        player.current?.dispose();
-        player.current = null;
-        setTrack(choice);
-        save(choice, volume);
+  function close() {
+    if (context) context.onstatechange = null;
+    if (score) score.dispose();
+    else if (context) void context.close();
+    score = null;
+    context = null;
+    playing = false;
+  }
+  function failed() {
+    close();
+    publish("Chưa thể phát âm thanh. Hãy thử lại.");
+  }
+  // A browser can suspend a fresh context until a user gesture. Only
+  // schedule the score and show Pause once that context is running.
+  function sync() {
+    if (disposed) return;
+    playing = wanted && context?.state === "running";
+    if (playing && context && !score) {
+      try {
+        score = instrument(context, track, volume / 100);
+      } catch {
+        failed();
+        return;
       }
-      if (!player.current)
-        player.current = instrument(new AudioContext(), choice, volume / 100);
-      const engine = player.current;
-      if (playing && choice === track) await engine.ctx.suspend();
-      else await engine.ctx.resume();
-      if (player.current === engine) setPlaying(engine.ctx.state === "running");
+    }
+    publish();
+  }
+  function start(gesture: boolean) {
+    if (disposed || !wanted || document.hidden) return;
+    try {
+      if (!context) {
+        context = new AudioContext();
+        context.onstatechange = sync;
+      }
+      const current = context;
+      if (gesture && current.state !== "running") {
+        void current.resume().then(
+          () => {
+            if (current === context) sync();
+          },
+          () => {
+            if (current === context) failed();
+          },
+        );
+      }
+      sync();
     } catch {
-      setPlaying(false);
-      setError("Chưa thể phát âm thanh. Hãy thử lại.");
+      failed();
     }
   }
+  function unlock(event: Event) {
+    if (!wanted || playing || !event.isTrusted) return;
+    if (event.target instanceof Element && event.target.closest(".music"))
+      return;
+    if (event instanceof KeyboardEvent && !["Enter", " "].includes(event.key))
+      return;
+    start(true);
+  }
+  function autoplay() {
+    publish();
+    if (wanted && !playing && volume > 0) start(false);
+  }
+  const frame = requestAnimationFrame(autoplay);
+  document.addEventListener("visibilitychange", autoplay);
+  document.addEventListener("pointerup", unlock, true);
+  document.addEventListener("keydown", unlock, true);
+  return {
+    play(choice: number) {
+      if (playing && choice === track) {
+        wanted = false;
+        playing = false;
+        save();
+        publish();
+        const current = context;
+        void current?.suspend().catch(() => {
+          if (current === context) failed();
+        });
+        return;
+      }
+      if (choice !== track) {
+        close();
+        track = choice;
+      }
+      wanted = true;
+      save();
+      start(true);
+    },
+    adjust(value: number) {
+      volume = value;
+      score?.setVolume(value / 100);
+      save();
+      if (wanted && !playing && value > 0) start(true);
+      else publish();
+    },
+    meter: () => (playing ? (score?.meter() ?? 0) : 0),
+    chime() {
+      if (playing) score?.chime();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", autoplay);
+      document.removeEventListener("pointerup", unlock, true);
+      document.removeEventListener("keydown", unlock, true);
+      close();
+    },
+  };
+}
+
+export function MusicProvider({ children }: { children: ReactNode }) {
+  const player = useRef<ReturnType<typeof createPlayer> | null>(null);
+  const [state, setState] = useState(defaults);
+  useEffect(() => {
+    const current = createPlayer(setState);
+    player.current = current;
+    return () => {
+      current.dispose();
+      player.current = null;
+    };
+  }, []);
   return (
     <MusicContext.Provider
       value={{
-        track,
-        playing,
-        volume,
-        play,
-        adjust,
-        error,
+        ...state,
+        play: (choice) => player.current?.play(choice),
+        adjust: (value) => player.current?.adjust(value),
         meter: () => player.current?.meter() ?? 0,
-        chime: () => {
-          if (playing) player.current?.chime();
-        },
+        chime: () => player.current?.chime(),
       }}
     >
       {children}
@@ -344,14 +427,11 @@ export function MusicControl() {
         </button>
         <button
           ref={toggle}
-          aria-label={
-            (playing ? pieces[track].name : "Nhạc nền") +
-            " · Chọn nhạc và âm lượng"
-          }
+          aria-label={pieces[track].name + " · Chọn nhạc và âm lượng"}
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
-          <span>{playing ? pieces[track].name : "Nhạc nền"}</span>
+          <span>{pieces[track].name}</span>
           {playing ? (
             <span className="equalizer">
               <i />

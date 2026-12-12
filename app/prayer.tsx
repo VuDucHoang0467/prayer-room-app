@@ -23,6 +23,7 @@ import {
 import Room from "./room-view";
 import { Dashboard } from "./topics";
 import { Sky, useLanternScene } from "./lantern";
+import { MotionSwitch, useMotion } from "./sky/motion";
 import { SkyMode } from "./sky/mode";
 import { MusicControl } from "./music";
 import { Avatar } from "./avatar";
@@ -282,6 +283,7 @@ export default function Prayer({
   room?: string;
 }) {
   const raw = useSyncExternalStore(subscribe, current, () => undefined);
+  const motion = useMotion();
   const router = useRouter();
   let session: Session | null = null;
   try {
@@ -289,7 +291,7 @@ export default function Prayer({
   } catch {}
   if (!session?.token) session = null;
   return (
-    <div className="shell">
+    <div className="shell" data-motion={motion ? "full" : "reduced"}>
       <header className="appbar">
         <nav>
           <Brand />
@@ -314,6 +316,7 @@ export default function Prayer({
             )}
           </div>
         </nav>
+        <MotionSwitch inRoom={!!session && !!room} />
       </header>
       {raw === undefined ? (
         <main className="foyer opening" aria-busy="true">

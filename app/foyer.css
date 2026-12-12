@@ -624,8 +624,6 @@ body:has(dialog[open]) {
     font-size: 13px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  html:has(.topic-index) {
-    scroll-behavior: smooth;
-  }
+html:has(.shell[data-motion="full"] .topic-index) {
+  scroll-behavior: smooth;
 }

@@ -13,8 +13,8 @@
 ## Đèn lồng tương tác
 
 - Kéo ngang đèn hoặc dùng phím mũi tên trái, phải khi đèn được chọn để xoay. Ở trang đăng nhập, bấm đèn để xem thử hiệu ứng. Ở trang chủ, bấm đèn để vào phòng. Trong phòng, bấm đèn hoặc nhấn Enter trên đèn để thắp nến.
-- Nút mặt trăng chuyển giữa hoàng hôn và đêm sao. Chế độ tĩnh tâm thêm dải sáng, ẩn các bảng hoạt động và hỗ trợ phím Esc. Nhạc do Web Audio tổng hợp sau khi người dùng bật. Dải sáng và mặt nước phản ứng với tín hiệu này. Nhạc Mưa đêm có hiệu ứng mưa.
-- Three.js được tải riêng trong trình duyệt. Cảnh dùng một WebGL 2 context cho các trang, ngừng vẽ khi ra khỏi tầm nhìn, giảm độ phân giải nếu máy chậm. Trình duyệt thiếu WebGL 2 dùng hình kết xuất tĩnh và hiệu ứng GSAP nhẹ hơn. Khi bật tùy chọn giảm chuyển động của hệ điều hành, cảnh chỉ vẽ lại khi có tương tác hoặc nội dung đổi.
+- Nút mặt trăng chuyển giữa hoàng hôn và đêm sao. Chế độ tĩnh tâm thêm dải sáng, ẩn các bảng hoạt động và hỗ trợ phím Esc. Bản **Bình an** được phát mặc định bằng Web Audio. Nếu trình duyệt yêu cầu tương tác, nhạc bắt đầu sau lần chạm, bấm hoặc nhấn Enter hay phím cách đầu tiên trên trang. Lựa chọn bài, âm lượng và trạng thái tạm dừng được giữ trên trình duyệt. Dải sáng và mặt nước phản ứng với tín hiệu này. Nhạc Mưa đêm có hiệu ứng mưa.
+- Three.js được tải riêng trong trình duyệt. Cảnh dùng một WebGL 2 context cho các trang, ngừng vẽ khi ra khỏi tầm nhìn, giảm độ phân giải nếu máy chậm. Trình duyệt thiếu WebGL 2 dùng hình kết xuất tĩnh và hiệu ứng GSAP nhẹ hơn. Công tắc **Hiệu ứng** mặc định theo cài đặt giảm chuyển động của thiết bị. Bật công tắc để xem chuyển động riêng trên Hiệp Nguyện. Trình duyệt ghi nhớ lựa chọn cho trang. Gạt về trạng thái trùng thiết bị để theo thiết bị trở lại. Khi tắt hiệu ứng, cảnh chỉ vẽ lại khi có tương tác hoặc nội dung đổi.
 - Để kiểm tra cơ chế kéo, chạm, bàn phím và chế độ dự phòng, khởi chạy ứng dụng ở cổng 3135 rồi chạy `npm run test:sky` trên máy đã cài Chrome. Bài thử dùng dữ liệu mô phỏng. `npm test` vẫn kiểm tra Supabase thật với dữ liệu tạm riêng.
 
 ## Quyền truy cập

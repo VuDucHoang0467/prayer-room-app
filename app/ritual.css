@@ -405,9 +405,3 @@ main.room-page {
     width: 43vw;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .night-sky *,
-  .room-foot a svg {
-    animation: none !important;
-  }
-}

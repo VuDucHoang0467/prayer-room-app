@@ -165,9 +165,89 @@
     width: 40px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .night-sky .spin-hint {
-    transition: none;
+/* Below the header, beside the focus control. Keep the full label on phones. */
+.motion-switch {
+  --offset: 0px;
+  position: absolute;
+  top: calc(var(--bar-height) + 26px);
+  right: calc(6% + var(--offset));
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #fff4de;
+  background: #180f24a3;
+  border: 1px solid #ffefd437;
+  white-space: nowrap;
+}
+.motion-switch[data-room="true"] {
+  --offset: 54px;
+}
+.motion-switch svg {
+  color: #ffdd99;
+}
+.motion-switch span {
+  width: 30px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 20px;
+  background: #ffffff47;
+  transition: background-color 0.25s;
+}
+.motion-switch span:after {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: #fff5de;
+  border-radius: 50%;
+  transition:
+    transform 0.25s,
+    background-color 0.25s;
+}
+.motion-switch[aria-checked="true"] span {
+  background: #ffd18c;
+}
+.motion-switch[aria-checked="true"] span:after {
+  background: #4c2119;
+  transform: translateX(12px);
+}
+.motion-switch:is(:hover, :focus-visible) {
+  background: #281728ed;
+  border-color: #ffd89aab;
+}
+@media (max-width: 759px) {
+  .motion-switch {
+    top: 69px;
+    right: calc(5% + var(--offset));
+    font-size: 12px;
+    padding-inline: 11px;
+    gap: 7px;
+    min-height: 36px;
+  }
+  .motion-switch[data-room="true"] {
+    --offset: 44px;
+    top: 73px;
+  }
+  .motion-switch svg {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .motion-switch {
+    padding-inline: 9px;
+    gap: 6px;
+  }
+}
+@media (max-height: 675px) and (min-width: 760px) {
+  .motion-switch {
+    top: 118px;
   }
 }
 
