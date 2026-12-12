@@ -21,3 +21,9 @@ Phiên trong localStorage có chữ ký máy chủ và hết hạn sau 90 ngày.
 Không cấp quyền đọc bảng cho trình duyệt. Hai bảng hoạt động được thêm vào publication Realtime. Trigger chỉ gửi tín hiệu trống qua Broadcast để ứng dụng tải lại dữ liệu qua API. Khi mất kết nối Realtime, ứng dụng kiểm tra lại sau mỗi 8 giây. Thống kê dùng nửa đêm ở Asia/Ho_Chi_Minh. Bảng được sắp theo tổng lượt giảm dần, sau đó đến lượt hôm nay.
 
 Đường dẫn mời có dạng `/join/ABC123`. Chia sẻ mật khẩu riêng. Preview và Production dùng chung cơ sở dữ liệu, chỉ chạy mã Preview từ người có quyền tin cậy.
+
+## Kiểm tra Supabase hằng ngày
+
+Vercel Cron gọi `GET /api/cron/supabase` trên Production mỗi ngày lúc 00:00 UTC (khoảng 07:00 giờ Việt Nam). Đặt `CRON_SECRET` riêng cho Production bằng một chuỗi ngẫu nhiên dài tối thiểu 32 ký tự và triển khai lại sau mỗi lần thay khóa. Vercel tự gửi khóa qua tiêu đề Authorization.
+
+Mỗi lượt kiểm tra thực hiện bốn truy vấn chỉ đọc, giới hạn một dòng mỗi bảng, không lấy nội dung bản ghi. HTTP 200 với `passed: 4` báo thành công, 401 báo sai hoặc thiếu khóa và 503 báo lỗi truy vấn. Có thể chạy thử và xem nhật ký trong mục Cron Jobs trên Vercel. Lịch này giúp giảm nguy cơ tạm dừng do ít hoạt động trên [gói Free của Supabase](https://supabase.com/docs/guides/platform/free-project-pausing).
