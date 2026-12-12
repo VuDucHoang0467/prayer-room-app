@@ -1,1 +1,21 @@
-# prayer-room-app
+# Hiệp Nguyện
+
+Ứng dụng cầu nguyện nhóm nhỏ bằng Next.js App Router, TypeScript, Tailwind CSS, Lucide và Supabase. Giao diện tiếng Việt, phông chữ được phục vụ cùng ứng dụng.
+
+## Chạy tại máy
+
+1. Cài Node.js 24 và chạy `npm ci`.
+2. Trong dự án Supabase mới, chạy `supabase/schema.sql` một lần. Dự án đã triển khai đã có schema này.
+3. Sao chép `.env.example` thành `.env.local`. Điền URL, khóa publishable vào `NEXT_PUBLIC_SUPABASE_ANON_KEY` và khóa secret vào `SUPABASE_SERVICE_ROLE_KEY`. Khóa secret chỉ dùng ở máy chủ và trong kiểm thử tích hợp.
+4. Chạy `npm run dev`. Để kiểm thử tự động, khởi chạy bằng `npm run dev -- -p 3135` rồi chạy `npm test` ở cửa sổ khác. Bài thử tạo và dọn dữ liệu riêng trên Supabase. Có thể đặt `TEST_ORIGIN` khi kiểm tra bản triển khai dùng cùng cơ sở dữ liệu.
+5. Chạy `npm run lint` và `npm run build`. Với Vercel, đặt cả ba biến cho Production và Preview trước khi triển khai.
+
+## Quyền truy cập
+
+Ứng dụng dùng tên đã cắt khoảng trắng, chuẩn hóa Unicode và so khớp không phân biệt hoa thường. Bất kỳ ai biết tên đều có thể vào lại tài khoản đó. Chỉ nên dùng cho nhóm tin cậy. Tránh đưa thông tin nhạy cảm vào lời nhắn. Trên máy dùng chung, chọn **Đổi tài khoản** khi rời đi.
+
+Phiên trong localStorage có chữ ký máy chủ và hết hạn sau 90 ngày. Đổi khóa máy chủ cũng làm mất hiệu lực phiên cũ. API kiểm tra mật khẩu phòng đã băm scrypt, kiểm tra thành viên và giới hạn tần suất. Giới hạn thử mật khẩu áp dụng theo tiến trình. Khoảng nghỉ 3 giây giữa các lượt được thực thi trong PostgreSQL bằng khóa hàng.
+
+Không cấp quyền đọc bảng cho trình duyệt. Hai bảng hoạt động được thêm vào publication Realtime. Trigger chỉ gửi tín hiệu trống qua Broadcast để ứng dụng tải lại dữ liệu qua API. Khi mất kết nối Realtime, ứng dụng kiểm tra lại sau mỗi 8 giây. Thống kê dùng nửa đêm ở Asia/Ho_Chi_Minh. Bảng được sắp theo tổng lượt giảm dần, sau đó đến lượt hôm nay.
+
+Đường dẫn mời có dạng `/join/ABC123`. Chia sẻ mật khẩu riêng. Preview và Production dùng chung cơ sở dữ liệu, chỉ chạy mã Preview từ người có quyền tin cậy.
